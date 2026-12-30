@@ -388,6 +388,8 @@ static void test_fill_level_unknown() {
 }
 
 static void test_hold_timer() {
+  CHECK(clock_text(0) == "0:00" && clock_text(344) == "5:44" && clock_text(3599) == "59:59");
+  CHECK(clock_text(3600) == "1:00:00" && clock_text(65534) == "18:12:14" && clock_text(-1) == "Off");
   Bench b;
   b.run(10);
   b.link.request_power(true);

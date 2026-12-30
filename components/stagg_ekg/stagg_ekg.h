@@ -13,6 +13,9 @@
 #ifdef USE_SENSOR
 #include "esphome/components/sensor/sensor.h"
 #endif
+#ifdef USE_TEXT_SENSOR
+#include "esphome/components/text_sensor/text_sensor.h"
+#endif
 
 namespace esphome::stagg_ekg {
 
@@ -32,6 +35,10 @@ class StaggEKG : public Component, public uart::UARTDevice {
   SUB_SENSOR(fill_level)
   SUB_SENSOR(hold_remaining)
   SUB_SENSOR(stopwatch)
+#endif
+#ifdef USE_TEXT_SENSOR
+  SUB_TEXT_SENSOR(hold_remaining)
+  SUB_TEXT_SENSOR(stopwatch)
 #endif
 
  public:

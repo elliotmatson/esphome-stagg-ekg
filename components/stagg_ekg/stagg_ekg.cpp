@@ -102,8 +102,18 @@ static void publish_value(sensor::Sensor *sensor, float value) {
 }
 #endif
 
+#ifdef USE_TEXT_SENSOR
+static void publish_text(text_sensor::TextSensor *sensor, const std::string &value) {
+  if (sensor != nullptr && (!sensor->has_state() || sensor->state != value))
+    sensor->publish_state(value);
+}
+#endif
+
 void StaggEKG::publish_() {
   const KettleLink &link = this->link_;
+  [[maybe_unused]] int hold = this->link_.hold_remaining(millis());  // 0 = not running
+  bool running = link.known(MSG_STOPWATCH) && link.value(MSG_STOPWATCH) != STOPWATCH_OFF;
+  [[maybe_unused]] int stopwatch = running ? link.value(MSG_STOPWATCH) : -1;
 #ifdef USE_BINARY_SENSOR
   publish_flag(this->power_binary_sensor_, link.known(MSG_POWER), link.flag(MSG_POWER));
   publish_flag(this->hold_binary_sensor_, link.known(MSG_HOLD), link.flag(MSG_HOLD));
@@ -118,10 +128,12 @@ void StaggEKG::publish_() {
   publish_value(this->heating_rate_sensor_, this->rate_in_celsius_ ? rate / 1.8f : rate);
   publish_value(this->water_amount_sensor_, link.fill().known() ? link.fill().grams() : NAN);
   publish_value(this->fill_level_sensor_, link.fill().known() ? link.fill().percent() : NAN);
-  int hold = this->link_.hold_remaining(millis());
   publish_value(this->hold_remaining_sensor_, hold > 0 ? hold : NAN);
-  bool running = link.known(MSG_STOPWATCH) && link.value(MSG_STOPWATCH) != STOPWATCH_OFF;
-  publish_value(this->stopwatch_sensor_, running ? link.value(MSG_STOPWATCH) : NAN);
+  publish_value(this->stopwatch_sensor_, stopwatch >= 0 ? stopwatch : NAN);
+#endif
+#ifdef USE_TEXT_SENSOR
+  publish_text(this->hold_remaining_text_sensor_, clock_text(hold > 0 ? hold : -1));
+  publish_text(this->stopwatch_text_sensor_, clock_text(stopwatch));
 #endif
 }
 

@@ -3,6 +3,8 @@
 // counting by itself until the kettle's own timer is running again. No ESPHome dependencies.
 
 #include <cstdint>
+#include <cstdio>
+#include <string>
 
 namespace esphome::stagg_ekg {
 
@@ -33,5 +35,18 @@ class HoldTimer {
   bool running_{false};
   uint32_t end_{0};
 };
+
+// 344 -> "5:44", 3600 -> "1:00:00", below 0 -> "Off"
+inline std::string clock_text(int seconds) {
+  if (seconds < 0)
+    return "Off";
+  char text[16];
+  if (seconds < 3600) {
+    snprintf(text, sizeof(text), "%d:%02d", seconds / 60, seconds % 60);
+  } else {
+    snprintf(text, sizeof(text), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+  }
+  return text;
+}
 
 }  // namespace esphome::stagg_ekg

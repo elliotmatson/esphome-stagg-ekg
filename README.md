@@ -104,6 +104,14 @@ electric heater that is running.
 | `hold_remaining` | Seconds left keeping the water warm, once it reaches the target. 60 minutes with the hold switch on, 5 with it off. Keeps counting while the kettle is lifted, though the kettle starts over once it is back at temperature. Unknown when it isn't counting |
 | `stopwatch` | The brew stopwatch, in seconds. Unknown when it isn't running |
 
+### `text_sensor`
+
+| Key | |
+|---|---|
+| `hold_remaining`, `stopwatch` | The same times written like a clock, such as `5:44`. `Off` when not running |
+
+Give them different names from the sensors, because Home Assistant puts both under `sensor.`.
+
 ### `binary_sensor`
 
 | Key | |
@@ -122,9 +130,9 @@ select:
   - platform: stagg_ekg
     name: Preset
     presets:
-      Green Tea: 175 °F
-      Coffee: 205 °F
-      Boil: 212 °F
+      Tea: 185 °F
+      Coffee: 198 °F
+      Boiling: 212 °F
 ```
 
 Shows `Custom` when the target isn't one of the presets. Picking a preset only

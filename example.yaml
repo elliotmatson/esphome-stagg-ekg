@@ -77,6 +77,13 @@ sensor:
     stopwatch:
       name: Stopwatch
 
+text_sensor:
+  - platform: stagg_ekg
+    hold_remaining:
+      name: Hold Clock
+    stopwatch:
+      name: Stopwatch Clock
+
 binary_sensor:
   - platform: stagg_ekg
     power:
