@@ -1,0 +1,81 @@
+# Every option, compiled by CI. For a real config, start from example.yaml.
+esphome:
+  name: stagg-ekg-test
+
+esp32:
+  variant: esp32s3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: test
+  password: testtest
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+uart:
+  rx_pin: GPIO4
+  tx_pin:
+    number: GPIO5
+    mode:
+      output: true
+      open_drain: true
+  baud_rate: 9600
+
+stagg_ekg:
+  id: kettle
+  restore_target: true
+
+water_heater:
+  - platform: stagg_ekg
+    name: Kettle
+    unit_of_measurement: °F
+
+sensor:
+  - platform: stagg_ekg
+    water_temperature:
+      name: Water Temperature
+    heating_rate:
+      name: Heating Rate
+      unit_of_measurement: °F/s
+    hold_remaining:
+      name: Hold Remaining
+    stopwatch:
+      name: Stopwatch
+
+binary_sensor:
+  - platform: stagg_ekg
+    power:
+      name: Power
+    hold:
+      name: Hold
+    on_base:
+      name: On Base
+    target_reached:
+      name: Target Reached
+    low_water:
+      name: Low Water
+    link:
+      name: Link
+
+switch:
+  - platform: stagg_ekg
+    low_water_shutoff:
+      name: Low Water Shutoff
+
+number:
+  - platform: stagg_ekg
+    low_water_rise_limit:
+      name: Low Water Rise Limit
+      unit_of_measurement: °F/s

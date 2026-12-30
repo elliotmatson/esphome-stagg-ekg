@@ -1,0 +1,7 @@
+# base.yaml plus the optional EKG+ Bluetooth emulation
+packages:
+  base: !include base.yaml
+
+switch:
+  - platform: stagg_ekg_plus
+    name: EKG+ Bluetooth

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1330" width="1200" height="1330" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Wiring an ESP32-S3 SuperMini to a Fellow Stagg EKG kettle base</title><desc id="d">CON4 +5V to 5V, CON4 GND to GND, CON4 TXD to GPIO4, CON4 RXD to GPIO5.</desc>
+<rect x="0" y="0" width="1200" height="1330" rx="0" fill="#ffffff" stroke="none" stroke-width="2" />
+<text x="50" y="56" font-size="32" fill="#1f2933" font-weight="700" text-anchor="start" >Fellow Stagg EKG to ESP32-S3 SuperMini</text>
+<text x="50" y="88" font-size="19" fill="#52606d" font-weight="400" text-anchor="start" >Kettle board MY-EKG-100 Display Panel V1.1, inside the base. Four wires, no cuts to the kettle.</text>
+<path d="M130 122H1070V570H640V410H130Z" fill="#1b7a50" stroke="#125a3a" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="185" cy="175" r="20" fill="#c9ced3" stroke="#eaf5ef" stroke-width="3"/>
+<path d="M176 175H194M185 166V184" stroke="#6b747c" stroke-width="4"/>
+<text x="400" y="182" font-size="24" fill="#eaf5ef" font-weight="700" text-anchor="middle" >MY-EKG-100</text>
+<text x="400" y="210" font-size="19" fill="#eaf5ef" font-weight="400" text-anchor="middle" >Display Panel V1.1</text>
+<text x="400" y="235" font-size="17" fill="#eaf5ef" font-weight="400" text-anchor="middle" >2017-07-10</text>
+<rect x="700" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="700" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="717" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="717" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="734" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="734" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="751" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="751" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="768" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="768" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="785" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="785" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="802" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="802" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="819" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="819" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="836" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="836" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="853" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="853" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="870" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="870" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="887" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="887" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="904" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="904" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="921" y="196" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="921" y="290" width="8" height="14" rx="1" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="690" y="208" width="246" height="84" rx="4" fill="#2b2f33" stroke="none" stroke-width="2" />
+<text x="813" y="246" font-size="19" fill="#fff" font-weight="700" text-anchor="middle" >U1</text>
+<text x="813" y="272" font-size="17" fill="#d5dade" font-weight="400" text-anchor="middle" >CMS80F26181</text>
+<rect x="165" y="355" width="150" height="62" rx="5" fill="#f2efe4" stroke="#bdb8a6" stroke-width="2" />
+<text x="240.0" y="343" font-size="16" fill="#eaf5ef" font-weight="400" text-anchor="middle" >CON1 Main</text>
+<rect x="325" y="355" width="130" height="62" rx="5" fill="#f2efe4" stroke="#bdb8a6" stroke-width="2" />
+<text x="390.0" y="343" font-size="16" fill="#eaf5ef" font-weight="400" text-anchor="middle" >CON6 Code</text>
+<circle cx="500" cy="362" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="500" cy="388" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="526" cy="362" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="526" cy="388" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="552" cy="362" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="552" cy="388" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="578" cy="362" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="578" cy="388" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="604" cy="362" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<circle cx="604" cy="388" r="8" fill="#1b7a50" stroke="#eaf5ef" stroke-width="3"/>
+<text x="552" y="343" font-size="16" fill="#eaf5ef" font-weight="400" text-anchor="middle" >CON7</text>
+<circle cx="945" cy="455" r="20" fill="#c9ced3" stroke="#eaf5ef" stroke-width="3"/>
+<path d="M936 455H954M945 446V464" stroke="#6b747c" stroke-width="4"/>
+<text x="905" y="520" font-size="22" fill="#eaf5ef" font-weight="700" text-anchor="start" >CON4</text>
+<text x="905" y="546" font-size="18" fill="#eaf5ef" font-weight="400" text-anchor="start" >bluetooth</text>
+<rect x="658" y="430" width="224" height="148" rx="10" fill="none" stroke="#ffd43b" stroke-width="5"/>
+<text x="695" y="462" font-size="18" fill="#fff" font-weight="700" text-anchor="middle" >+5V</text>
+<circle cx="695" cy="480" r="7" fill="#c9ced3" stroke="none" stroke-width="2"/>
+<text x="745" y="462" font-size="18" fill="#fff" font-weight="700" text-anchor="middle" >GND</text>
+<circle cx="745" cy="480" r="7" fill="#c9ced3" stroke="none" stroke-width="2"/>
+<text x="795" y="462" font-size="18" fill="#fff" font-weight="700" text-anchor="middle" >TXD</text>
+<circle cx="795" cy="480" r="7" fill="#c9ced3" stroke="none" stroke-width="2"/>
+<text x="845" y="462" font-size="18" fill="#fff" font-weight="700" text-anchor="middle" >RXD</text>
+<circle cx="845" cy="480" r="7" fill="#c9ced3" stroke="none" stroke-width="2"/>
+<rect x="670" y="492" width="200" height="78" rx="4" fill="#26292c" stroke="#000" stroke-width="2" />
+<rect x="691" y="530" width="8" height="44" rx="1" fill="#d9c06a" stroke="none" stroke-width="2" />
+<rect x="741" y="530" width="8" height="44" rx="1" fill="#d9c06a" stroke="none" stroke-width="2" />
+<rect x="791" y="530" width="8" height="44" rx="1" fill="#d9c06a" stroke="none" stroke-width="2" />
+<rect x="841" y="530" width="8" height="44" rx="1" fill="#d9c06a" stroke="none" stroke-width="2" />
+<path d="M795 630V724H940V904H888" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>
+<path d="M795 630V724H940V904H888" fill="none" stroke="#e07b00" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M845 630V696H985V866H952A12 12 0 0 0 928 866H888" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>
+<path d="M845 630V696H985V866H952A12 12 0 0 0 928 866H888" fill="none" stroke="#1d6fd1" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M695 630V696H555V1094H652" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>
+<path d="M695 630V696H555V1094H652" fill="none" stroke="#d62828" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M745 630V724H600V1056H652" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>
+<path d="M745 630V724H600V1056H652" fill="none" stroke="#222222" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="679" y="572" width="32" height="62" rx="4" fill="#3a3f44" stroke="#111" stroke-width="2" />
+<rect x="689" y="586" width="12" height="18" rx="2" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="729" y="572" width="32" height="62" rx="4" fill="#3a3f44" stroke="#111" stroke-width="2" />
+<rect x="739" y="586" width="12" height="18" rx="2" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="779" y="572" width="32" height="62" rx="4" fill="#3a3f44" stroke="#111" stroke-width="2" />
+<rect x="789" y="586" width="12" height="18" rx="2" fill="#c9ced3" stroke="none" stroke-width="2" />
+<rect x="829" y="572" width="32" height="62" rx="4" fill="#3a3f44" stroke="#111" stroke-width="2" />
+<rect x="839" y="586" width="12" height="18" rx="2" fill="#c9ced3" stroke="none" stroke-width="2" />
+<text x="905" y="608" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >Female DuPont ends push</text>
+<text x="905" y="630" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >onto the CON4 pins</text>
+<rect x="660" y="762" width="220" height="376" rx="10" fill="#23272b" stroke="#0d0f11" stroke-width="3" />
+<rect x="726" y="1112" width="88" height="48" rx="8" fill="#c9ced3" stroke="#8a939b" stroke-width="2" />
+<text x="770" y="1143" font-size="17" fill="#1f2933" font-weight="700" text-anchor="middle" >USB-C</text>
+<rect x="728" y="880" width="84" height="84" rx="4" fill="#3d444b" stroke="#59626b" stroke-width="2" />
+<text x="770" y="918" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >ESP32</text>
+<text x="770" y="940" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >S3</text>
+<circle cx="660" cy="790" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="796" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >8</text>
+<circle cx="660" cy="828" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="834" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >9</text>
+<circle cx="660" cy="866" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="872" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >10</text>
+<circle cx="660" cy="904" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="910" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >11</text>
+<circle cx="660" cy="942" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="948" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >12</text>
+<circle cx="660" cy="980" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="986" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >13</text>
+<circle cx="660" cy="1018" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="680" y="1024" font-size="16" fill="#8d979f" font-weight="400" text-anchor="start" >3V3</text>
+<circle cx="660" cy="1056" r="11" fill="#e6c766" stroke="#fff" stroke-width="3"/>
+<text x="680" y="1062" font-size="19" fill="#fff" font-weight="700" text-anchor="start" >GND</text>
+<circle cx="660" cy="1094" r="11" fill="#e6c766" stroke="#fff" stroke-width="3"/>
+<text x="680" y="1100" font-size="19" fill="#fff" font-weight="700" text-anchor="start" >5V</text>
+<circle cx="880" cy="790" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="796" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >7</text>
+<circle cx="880" cy="828" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="834" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >6</text>
+<circle cx="880" cy="866" r="11" fill="#e6c766" stroke="#fff" stroke-width="3"/>
+<text x="860" y="872" font-size="19" fill="#fff" font-weight="700" text-anchor="end" >5</text>
+<circle cx="880" cy="904" r="11" fill="#e6c766" stroke="#fff" stroke-width="3"/>
+<text x="860" y="910" font-size="19" fill="#fff" font-weight="700" text-anchor="end" >4</text>
+<circle cx="880" cy="942" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="948" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >3</text>
+<circle cx="880" cy="980" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="986" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >2</text>
+<circle cx="880" cy="1018" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="1024" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >1</text>
+<circle cx="880" cy="1056" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="1062" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >RX</text>
+<circle cx="880" cy="1094" r="11" fill="#a8925a" stroke="#6d6040" stroke-width="3"/>
+<text x="860" y="1100" font-size="16" fill="#8d979f" font-weight="400" text-anchor="end" >TX</text>
+<text x="770" y="784" font-size="15" fill="#c5ccd2" font-weight="400" text-anchor="middle" >ESP32-S3</text>
+<text x="770" y="802" font-size="15" fill="#c5ccd2" font-weight="400" text-anchor="middle" >SuperMini</text>
+<text x="770" y="1184" font-size="17" fill="#52606d" font-weight="400" text-anchor="middle" >Wires soldered to the pads. Shown USB-C down.</text>
+<text x="1004" y="826" font-size="20" fill="#1d6fd1" font-weight="700" text-anchor="start" >RXD to GPIO5</text>
+<text x="1004" y="850" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >ESP32 sends,</text>
+<text x="1004" y="871" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >kettle listens</text>
+<text x="960" y="926" font-size="20" fill="#e07b00" font-weight="700" text-anchor="start" >TXD to GPIO4</text>
+<text x="960" y="950" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >Kettle sends,</text>
+<text x="960" y="971" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >ESP32 listens</text>
+<rect x="50" y="660" width="455" height="475" rx="12" fill="#f5f7fa" stroke="#d5dbe1" stroke-width="2" />
+<text x="76" y="700" font-size="23" fill="#1f2933" font-weight="700" text-anchor="start" >Connections</text>
+<text x="76" y="736" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >Kettle CON4</text>
+<text x="300" y="736" font-size="17" fill="#52606d" font-weight="400" text-anchor="start" >SuperMini</text>
+<circle cx="86" cy="765" r="9" fill="#d62828" stroke="none" stroke-width="2"/>
+<text x="106" y="772" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >+5V</text>
+<path d="M190 765H280m-9 -6l9 6l-9 6" fill="none" stroke="#d62828" stroke-width="4"/>
+<text x="300" y="772" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >5V</text>
+<circle cx="86" cy="801" r="9" fill="#222222" stroke="none" stroke-width="2"/>
+<text x="106" y="808" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >GND</text>
+<path d="M190 801H280m-9 -6l9 6l-9 6" fill="none" stroke="#222222" stroke-width="4"/>
+<text x="300" y="808" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >GND</text>
+<circle cx="86" cy="837" r="9" fill="#e07b00" stroke="none" stroke-width="2"/>
+<text x="106" y="844" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >TXD</text>
+<path d="M190 837H280m-9 -6l9 6l-9 6" fill="none" stroke="#e07b00" stroke-width="4"/>
+<text x="300" y="844" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >4 (GPIO4)</text>
+<circle cx="86" cy="873" r="9" fill="#1d6fd1" stroke="none" stroke-width="2"/>
+<text x="106" y="880" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >RXD</text>
+<path d="M190 873H280m-9 -6l9 6l-9 6" fill="none" stroke="#1d6fd1" stroke-width="4"/>
+<text x="300" y="880" font-size="20" fill="#1f2933" font-weight="700" text-anchor="start" >5 (GPIO5)</text>
+<path d="M76 902H479" stroke="#d5dbe1" stroke-width="2"/>
+<text x="76" y="936" font-size="23" fill="#1f2933" font-weight="700" text-anchor="start" >Before you power it</text>
+<text x="76" y="966" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >Match the labels printed on the board, not</text>
+<text x="76" y="989" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >just the position. 5V and GND swapped can</text>
+<text x="76" y="1012" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >destroy the ESP32.</text>
+<text x="76" y="1052" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >The ESP32-S3 is a 3.3 V part. The tested build</text>
+<text x="76" y="1075" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >is wired directly. A 5 V to 3.3 V level shifter</text>
+<text x="76" y="1098" font-size="18" fill="#1f2933" font-weight="400" text-anchor="start" >on TXD and RXD is the safer choice.</text>
+<rect x="50" y="1212" width="1100" height="88" rx="12" fill="#fff1f0" stroke="#d62828" stroke-width="3" />
+<text x="76" y="1248" font-size="21" fill="#9b1c1c" font-weight="700" text-anchor="start" >Unplug the base from the wall before you open it. There is mains voltage inside.</text>
+<text x="76" y="1279" font-size="19" fill="#9b1c1c" font-weight="400" text-anchor="start" >Never connect USB while the base is plugged in. Flash the ESP32 first, then update it over Wi-Fi.</text>
+</svg>

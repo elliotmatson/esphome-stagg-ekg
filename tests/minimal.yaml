@@ -1,0 +1,31 @@
+# The least that does something useful, with everything in Celsius
+esphome:
+  name: stagg-ekg-minimal
+
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+uart:
+  rx_pin: GPIO4
+  tx_pin: GPIO5
+  baud_rate: 9600
+
+stagg_ekg:
+
+water_heater:
+  - platform: stagg_ekg
+    name: Kettle
+
+number:
+  - platform: stagg_ekg
+    low_water_rise_limit:
+      name: Low Water Rise Limit

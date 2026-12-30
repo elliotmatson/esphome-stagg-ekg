@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"  # catches ESPHome releases that break the component
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Simulated kettle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for t in "stagg_ekg kettle_link" "stagg_ekg_plus ble_protocol"; do
+            set -- $t
+            g++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined \
+              -I "components/$1" "tests/test_$2.cpp" -o "/tmp/$2"
+            "/tmp/$2"
+          done
+
+  build:
+    name: Build ${{ matrix.config }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [base, plus, minimal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install esphome
+      - run: esphome compile tests/${{ matrix.config }}.yaml
