@@ -1,0 +1,98 @@
+# A complete config for an ESP32-S3 SuperMini wired as in docs/HARDWARE.md.
+# Everything except stagg_ekg: and uart: is optional.
+
+esphome:
+  name: stagg-kettle
+  friendly_name: Stagg Kettle
+
+esp32:
+  variant: esp32s3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 8.5dB   # smaller current peaks on the kettle's 5 V supply
+  ap:                   # a way back in once the base is closed
+    ssid: Stagg Kettle Fallback
+    password: !secret fallback_password
+
+captive_portal:
+
+external_components:
+  - source: github://elliotmatson/esphome-stagg-ekg
+    components: [stagg_ekg]
+
+uart:
+  rx_pin: GPIO4         # CON4 TXD
+  tx_pin:               # CON4 RXD
+    number: GPIO5
+    mode:
+      output: true
+      open_drain: true  # only ever pulls low; the kettle's side makes the high level
+  baud_rate: 9600
+
+stagg_ekg:
+
+water_heater:
+  - platform: stagg_ekg
+    name: None          # use the device's name
+    unit_of_measurement: °F
+
+select:
+  - platform: stagg_ekg
+    name: Preset
+    presets:
+      Green Tea: 175 °F
+      Coffee: 205 °F
+      Boil: 212 °F
+
+sensor:
+  - platform: stagg_ekg
+    water_temperature:
+      name: Water Temperature
+    heating_rate:
+      name: Heating Rate
+      unit_of_measurement: °F/s
+    hold_remaining:
+      name: Hold Remaining
+    stopwatch:
+      name: Stopwatch
+
+binary_sensor:
+  - platform: stagg_ekg
+    power:
+      name: Power
+    hold:
+      name: Hold
+    on_base:
+      name: On Base
+    target_reached:
+      name: Target Reached
+    low_water:
+      name: Low Water
+    link:
+      name: Link
+
+# A backup only. Read "Low water shutoff" in the README first.
+switch:
+  - platform: stagg_ekg
+    low_water_shutoff:
+      name: Low Water Shutoff
+
+number:
+  - platform: stagg_ekg
+    low_water_rise_limit:
+      name: Low Water Rise Limit
+      unit_of_measurement: °F/s
