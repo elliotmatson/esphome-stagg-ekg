@@ -334,6 +334,23 @@ static void test_fill_level() {
   }
 }
 
+// Found on the real kettle: left on after reaching the target, it cooled slowly while still on
+static void test_fill_level_survives_cooling() {
+  Bench b;
+  b.run(10);
+  b.kettle.f_per_second = rate_for(900);
+  b.link.request_power(true);
+  b.run(280);
+  CHECK(about(b, 900));
+  b.kettle.f_per_second = 0;
+  for (int i = 0; i < 40; i++) {
+    b.kettle.water -= 1;
+    b.run(25);
+  }
+  CHECK(b.kettle.on);
+  CHECK(about(b, 900));
+}
+
 static void test_fill_level_unknown() {
   Bench b;
   b.run(10);
@@ -491,6 +508,7 @@ int main() {
       {"low water", test_low_water},
       {"fill level", test_fill_level},
       {"fill level unknown", test_fill_level_unknown},
+      {"fill level survives cooling", test_fill_level_survives_cooling},
       {"low water disabled", test_low_water_disabled},
       {"shutoff holds at the kettle", test_shutoff_holds_at_the_kettle},
       {"shutoff never gives up", test_shutoff_never_gives_up},

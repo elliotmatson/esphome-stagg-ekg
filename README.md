@@ -82,6 +82,7 @@ Requires ESPHome 2026.12 or newer.
 | Option | Default | |
 |---|---|---|
 | `restore_target` | `true` | Set the last target again after the kettle loses power |
+| `low_water_shutoff` | off | See [low water shutoff](#low-water-shutoff) |
 | `fill_calibration` | 120 V kettle | See [fill level](#fill-level) |
 | `uart_id` | | Only needed with more than one UART |
 
@@ -179,19 +180,12 @@ stagg_ekg:
 ### Low water shutoff
 
 ```yaml
-switch:
-  - platform: stagg_ekg
-    low_water_shutoff:
-      name: Low Water Shutoff
-
-number:
-  - platform: stagg_ekg
-    low_water_rise_limit:
-      name: Low Water Rise Limit
-      unit_of_measurement: °F/s
+stagg_ekg:
+  low_water_shutoff:
+    rise_limit: 3 °F/s   # the default. °C/s works too
 ```
 
-Less water heats up faster, so a very fast rise means the kettle is nearly empty.
+It is off unless `low_water_shutoff:` is there. Less water heats up faster, so a very fast rise means the kettle is nearly empty.
 When it sees one, it turns the kettle off and refuses to turn it on again until
 the kettle has been lifted.
 
@@ -200,8 +194,8 @@ the kettle has been lifted.
 > temperature reading lags about 20 seconds behind the heater, so it can't react
 > any sooner than that. It hasn't been tested with a completely empty kettle.
 
-Measured on one kettle: 1.4 °F/s at most with 500 g of water, and 4.4 to
-5.0 °F/s with roughly 160 g. The default limit is 3 °F/s (1.7 °C/s).
+Measured on one kettle: at most 1.4 °F/s with 500 g of water, 2.4 °F/s with 300 g,
+and 4.4 to 5.0 °F/s with roughly 160 g.
 
 ## Home Assistant
 

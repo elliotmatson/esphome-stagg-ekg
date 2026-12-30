@@ -41,6 +41,10 @@ class StaggEKG : public Component, public uart::UARTDevice {
   float get_setup_priority() const override { return setup_priority::DATA; }
 
   void set_restore_target(bool restore) { this->link_.set_restore_target(restore); }
+  void set_low_water_shutoff(float f_per_second) {
+    this->link_.set_rise_limit(f_per_second);
+    this->link_.set_shutoff(true);
+  }
   void set_fill_calibration(float heat, float offset) { this->link_.set_fill_calibration(heat, offset); }
   void set_heating_rate_in_celsius(bool celsius) { this->rate_in_celsius_ = celsius; }
 

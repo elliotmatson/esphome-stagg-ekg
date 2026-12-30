@@ -44,6 +44,9 @@ uart:
   baud_rate: 9600
 
 stagg_ekg:
+  # A backup only. Read "Low water shutoff" in the README first.
+  low_water_shutoff:
+    rise_limit: 3 °F/s
 
 water_heater:
   - platform: stagg_ekg
@@ -54,9 +57,9 @@ select:
   - platform: stagg_ekg
     name: Preset
     presets:
-      Green Tea: 175 °F
-      Coffee: 205 °F
-      Boil: 212 °F
+      Tea: 185 °F
+      Coffee: 198 °F
+      Boiling: 212 °F
 
 sensor:
   - platform: stagg_ekg
@@ -89,17 +92,8 @@ binary_sensor:
     link:
       name: Link
 
-# A backup only. Read "Low water shutoff" in the README first.
-switch:
-  - platform: stagg_ekg
-    # Optional on/off toggle. Leave it out if anything turns on groups of switches.
-    # power:
-    #   name: Power
-    low_water_shutoff:
-      name: Low Water Shutoff
-
-number:
-  - platform: stagg_ekg
-    low_water_rise_limit:
-      name: Low Water Rise Limit
-      unit_of_measurement: °F/s
+# Optional on/off toggle. Leave it out if anything turns on groups of switches.
+# switch:
+#   - platform: stagg_ekg
+#     power:
+#       name: Power

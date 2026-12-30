@@ -20,12 +20,8 @@ uart:
   baud_rate: 9600
 
 stagg_ekg:
+  low_water_shutoff:
 
 water_heater:
   - platform: stagg_ekg
     name: Kettle
-
-number:
-  - platform: stagg_ekg
-    low_water_rise_limit:
-      name: Low Water Rise Limit

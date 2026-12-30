@@ -55,7 +55,9 @@ class FillLevel {
       this->start_ = water;
     }
     // The reading lags the heater by about 20 s, and the kettle eases off just before its target
-    if (water < this->start_ + SETTLE || water > target - EASE_OFF)
+    if (water > target - EASE_OFF)
+      this->finished_ = true;  // keep the estimate: staying hot or cooling slowly says nothing new
+    if (this->finished_ || water < this->start_ + SETTLE)
       return;
     this->fit_(water, now);
   }
@@ -72,6 +74,7 @@ class FillLevel {
 
   void stop_() {
     this->heating_ = false;
+    this->finished_ = false;
     this->n_ = 0;
   }
   void restart_() {
@@ -129,6 +132,7 @@ class FillLevel {
   uint32_t last_{0};
 
   bool heating_{false};
+  bool finished_{false};
   float start_{0};
   float low_{0};
   uint32_t first_{0};
