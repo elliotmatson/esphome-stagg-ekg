@@ -131,7 +131,8 @@ class Parser {
 };
 
 // The kettle only starts talking once it has heard one of these: EF 08 DE .. EF 08 FF, then
-// EF 09 00 .. EF 09 47. Which one does it hasn't been narrowed down any further.
+// EF 09 00 .. EF 09 47. It has woken around EF 09 00 .. EF 09 11 every time, but which one does
+// it hasn't been pinned down, so all of them are sent until it answers.
 static constexpr int WAKE_FRAMES = 0x22 + 0x48;
 inline Frame wake_frame(int index) {
   return index < 0x22 ? build_frame(0x08, {(uint8_t) (0xDE + index)}) : build_frame(0x09, {(uint8_t) (index - 0x22)});

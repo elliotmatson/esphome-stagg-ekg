@@ -79,3 +79,11 @@ number:
     low_water_rise_limit:
       name: Low Water Rise Limit
       unit_of_measurement: °F/s
+
+select:
+  - platform: stagg_ekg
+    name: Preset
+    presets:
+      Green Tea: 175 °F
+      Coffee: 205 °F
+      Boil: 100 °C
