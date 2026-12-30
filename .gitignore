@@ -2,4 +2,4 @@ secrets.yaml
 .esphome/
 *.pyc
 __pycache__/
-tests/.gitignore
+/tests/.gitignore

@@ -63,20 +63,18 @@ void StaggEKG::on_event_(KettleLink::Event event) {
   }
 }
 
-bool StaggEKG::request_power(bool on) {
+void StaggEKG::request_power(bool on) {
   Refusal refusal = this->link_.request_power(on);
   if (refusal != Refusal::NONE)
     ESP_LOGW(TAG, "Not turning %s: %s", on ? "on" : "off", refusal_text(refusal));
   this->changed_ = true;
-  return refusal == Refusal::NONE;
 }
 
-bool StaggEKG::request_target_f(float fahrenheit) {
+void StaggEKG::request_target_f(float fahrenheit) {
   Refusal refusal = this->link_.request_target_f(fahrenheit);
   if (refusal != Refusal::NONE)
     ESP_LOGW(TAG, "Not setting %.0f F: %s", fahrenheit, refusal_text(refusal));
   this->changed_ = true;
-  return refusal == Refusal::NONE;
 }
 
 #ifdef USE_BINARY_SENSOR
@@ -141,14 +139,6 @@ void StaggEKG::dump_config() {
   ESP_LOGCONFIG(TAG, "Fellow Stagg EKG:");
   ESP_LOGCONFIG(TAG, "  Link: %s", this->link_.up() ? "up" : "waiting for the kettle");
   ESP_LOGCONFIG(TAG, "  Last target: %d F", this->link_.saved_target());
-#ifdef USE_BINARY_SENSOR
-  LOG_BINARY_SENSOR("  ", "Power", this->power_binary_sensor_);
-  LOG_BINARY_SENSOR("  ", "On Base", this->on_base_binary_sensor_);
-  LOG_BINARY_SENSOR("  ", "Low Water", this->low_water_binary_sensor_);
-#endif
-#ifdef USE_SENSOR
-  LOG_SENSOR("  ", "Water Temperature", this->water_temperature_sensor_);
-#endif
   this->check_uart_settings(9600);
 }
 

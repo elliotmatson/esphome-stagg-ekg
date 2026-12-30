@@ -147,10 +147,10 @@ static void test_parser() {
     CHECK(got[3].type == MSG_ON_BASE && got[3].value() == 1);
   }
   // A bad checksum is never accepted
-  parser.clear();
+  Parser bad;
   for (uint8_t b : {0xEF, 0x00, 0x01, 0xF0, 0x01})
-    parser.add(b);
-  CHECK(!parser.next(m, true));
+    bad.add(b);
+  CHECK(!bad.next(m, true));
   // Random noise neither crashes nor overruns
   srand(1);
   for (int i = 0; i < 200000; i++) {
@@ -458,19 +458,6 @@ static void test_shutoff_holds_at_the_kettle() {
   CHECK(b.kettle.on);
 }
 
-static void test_shutoff_never_gives_up() {
-  Bench b;
-  b.link.set_shutoff(true);
-  b.run(10);
-  b.kettle.f_per_second = 5.0f;
-  b.link.request_power(true);
-  b.kettle.ignore_off = true;
-  b.run(90);  // well past one round of retries
-  b.kettle.ignore_off = false;
-  b.run(4);
-  CHECK(!b.kettle.on);
-}
-
 static void test_shutoff_keeps_trying() {
   Bench b;
   b.link.set_shutoff(true);
@@ -478,12 +465,12 @@ static void test_shutoff_keeps_trying() {
   b.kettle.f_per_second = 5.0f;
   b.link.request_power(true);
   b.kettle.ignore_off = true;
-  b.run(20);
+  b.run(90);  // longer than one round of retries
   CHECK(b.link.low_water());
-  CHECK(b.kettle.off_commands >= 5);
+  CHECK(b.kettle.off_commands > 20);
   CHECK(b.link.request_power(true) == Refusal::LOW_WATER);  // can't cancel it
   b.kettle.ignore_off = false;
-  b.run(3);
+  b.run(4);
   CHECK(!b.kettle.on);
 }
 
@@ -554,7 +541,6 @@ int main() {
       {"hold timer", test_hold_timer},
       {"low water disabled", test_low_water_disabled},
       {"shutoff holds at the kettle", test_shutoff_holds_at_the_kettle},
-      {"shutoff never gives up", test_shutoff_never_gives_up},
       {"shutoff keeps trying", test_shutoff_keeps_trying},
       {"link loss", test_link_loss},
       {"pending start dies with the link", test_pending_on_dies_with_link},

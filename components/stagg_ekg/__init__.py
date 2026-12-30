@@ -1,12 +1,3 @@
-"""
-ESPHome external component for the original (non-Bluetooth) Fellow Stagg EKG
-kettle, over the unused "bluetooth" connector on its display board.
-
-This is a hub component: declare it once under the `stagg_ekg:` key, then
-attach the `water_heater`, `sensor`, `binary_sensor`, `switch` and `select`
-platforms you want.
-"""
-
 import re
 
 import esphome.codegen as cg
@@ -16,7 +7,6 @@ from esphome.const import CONF_ID, CONF_OFFSET
 
 CODEOWNERS = ["@elliotmatson"]
 DEPENDENCIES = ["uart"]
-MULTI_CONF = False
 
 CONF_STAGG_EKG_ID = "stagg_ekg_id"
 CONF_RESTORE_TARGET = "restore_target"
@@ -43,13 +33,9 @@ def heating_rate(value):
 
 def low_water_shutoff(value):
     """`low_water_shutoff:` by itself is enough to turn it on."""
-    return LOW_WATER_SCHEMA({} if value is None else value)
-
-
-# Nearly empty measured 4.4-5.0 °F/s, 300 g at most 2.4 °F/s
-LOW_WATER_SCHEMA = cv.Schema(
-    {cv.Optional(CONF_RISE_LIMIT, default="3 °F/s"): heating_rate}
-)
+    return cv.Schema(
+        {cv.Optional(CONF_RISE_LIMIT, default="3 °F/s"): heating_rate}
+    )({} if value is None else value)
 
 CONFIG_SCHEMA = (
     cv.Schema(

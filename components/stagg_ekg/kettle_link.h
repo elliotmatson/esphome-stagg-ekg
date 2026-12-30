@@ -48,7 +48,6 @@ class KettleLink {
   void set_saved_target(int fahrenheit) { this->saved_target_ = fahrenheit; }
   int saved_target() const { return this->saved_target_; }
   void set_shutoff(bool enabled) { this->shutoff_ = enabled; }
-  bool shutoff() const { return this->shutoff_; }
   void set_fill_calibration(float heat, float offset) { this->fill_.set_calibration(heat, offset); }
   void set_rise_limit(float f_per_second) { this->rise_limit_ = f_per_second; }
 
@@ -77,7 +76,6 @@ class KettleLink {
       if (!this->flag(MSG_ON_BASE))
         return Refusal::OFF_BASE;
     }
-    // Turning on from Home Assistant must not cancel a shutoff that is still being sent
     this->want_power_ = on;
     this->power_tries_ = on ? COMMAND_TRIES : OFF_TRIES;
     this->power_due_ = true;
@@ -106,7 +104,6 @@ class KettleLink {
   const FillLevel &fill() const { return this->fill_; }
   float rise_rate() const { return this->rise_.rate(); }
   bool rise_known() const { return this->heating_() && this->rise_.ready(); }
-  bool shows_fahrenheit() const { return is_fahrenheit(this->values_[MSG_TARGET]); }
 
   // What to show: a command that is still being sent counts as done, so the UI doesn't jump back.
   bool on() const { return this->want_power_ >= 0 ? this->want_power_ == 1 : this->flag(MSG_POWER); }
@@ -262,7 +259,7 @@ class KettleLink {
         this->want_target_ = -1;
         this->event_(Event::COMMAND_FAILED);
       } else if (this->known(MSG_TARGET)) {
-        bool fahrenheit = this->shows_fahrenheit();
+        bool fahrenheit = is_fahrenheit(this->values_[MSG_TARGET]);
         float degrees = fahrenheit ? this->want_target_ : f_to_c(this->want_target_);
         this->send_(target_frame((uint8_t) (degrees + 0.5f), fahrenheit));
       }

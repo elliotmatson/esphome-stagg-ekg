@@ -1,25 +1,12 @@
-# Home Assistant examples
+# Home Assistant
+These use the entity names from [`example.yaml`](../example.yaml). You'll need to change `notify.mobile_app_your_phone`, `person.you`, and `/lovelace/kitchen` to your own, and they assume that Home Assistant is set to °F.
 
-These use the entity names you get from [`example.yaml`](../example.yaml). Replace
-`notify.mobile_app_your_phone`, `person.you` and the dashboard path with your own.
-They assume Home Assistant shows temperatures in °F.
+## Live Activity
+Shows the progress and a countdown on your iPhone while the kettle heats, and sends an alert when it's ready. It goes away when the kettle turns off.
 
-- [Live Activity while heating](#live-activity-while-heating)
-- [Ask in the morning](#ask-in-the-morning)
-- [Dashboard cards](#dashboard-cards)
-
-## Live Activity while heating
-
-For the iOS companion app. It shows progress and a countdown from power-on until
-the kettle turns off, plus an alert when the water is ready.
-
-Three things learned the hard way:
-
-- The **first** push must not be silent, or the activity may never appear.
-- iOS delays silent updates, so the countdown uses `chronometer`, which ticks on
-  the phone between updates.
-- The temperature reading lags about 20 seconds, so there is no countdown until
-  about 30 seconds in.
+If you change it, keep in mind:
+- The first notification can't be silent, or the Live Activity may not show up.
+- iOS delays silent updates. The countdown runs on the phone, so it keeps moving between them.
 
 ```yaml
 alias: Kettle Live Activity
@@ -135,12 +122,7 @@ actions:
 ```
 
 ## Ask in the morning
-
-Asks before turning on, and never starts by itself. **It can't tell whether there is
-water in the kettle**, so look, or fill it the night before.
-
-Replace the trigger with whatever ends your night: an alarm, a bedtime switch, or a
-time.
+Asks if you want to turn the kettle on when you wake up. I use a bedtime switch as the trigger, but you could use an alarm or a time instead. It can't tell if there's water in the kettle, so fill it the night before.
 
 ```yaml
 alias: Kettle - Ask in the morning
@@ -215,50 +197,4 @@ actions:
           message: >-
             {{ "It's off its base." if is_state('binary_sensor.stagg_kettle_on_base', 'off')
                else 'It did not confirm turning on.' }}
-```
-
-## Dashboard cards
-
-The built-in toggle feature doesn't support water heaters, so this uses two tiles
-and shows one at a time. Tap the icon to turn the kettle on or off.
-
-```yaml
-- type: tile
-  entity: water_heater.stagg_kettle
-  name: Kettle
-  icon: mdi:power
-  state_content: [state, current_temperature]
-  features:
-    - type: target-temperature
-  icon_tap_action:
-    action: perform-action
-    perform_action: water_heater.turn_on
-    target:
-      entity_id: water_heater.stagg_kettle
-  visibility:
-    - condition: state
-      entity: binary_sensor.stagg_kettle_power
-      state_not: "on"
-- type: tile
-  entity: water_heater.stagg_kettle
-  name: Kettle
-  icon: mdi:power
-  color: deep-orange
-  state_content: [state, current_temperature]
-  features:
-    - type: target-temperature
-  icon_tap_action:
-    action: perform-action
-    perform_action: water_heater.turn_off
-    target:
-      entity_id: water_heater.stagg_kettle
-  visibility:
-    - condition: state
-      entity: binary_sensor.stagg_kettle_power
-      state: "on"
-- type: tile
-  entity: select.stagg_kettle_preset
-  name: Preset
-  features:
-    - type: select-options
 ```

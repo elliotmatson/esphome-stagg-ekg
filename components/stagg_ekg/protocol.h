@@ -29,7 +29,6 @@ enum MessageType : uint8_t {
 };
 
 static constexpr uint8_t FRAME_START = 0xEF;
-static constexpr uint8_t UNIT_F = 0x01;
 static constexpr uint8_t MIN_TARGET_F = 104;
 static constexpr uint8_t MAX_TARGET_F = 212;
 static constexpr int STOPWATCH_OFF = 0xFFFF;
@@ -53,8 +52,10 @@ inline Frame build_frame(uint8_t type, std::initializer_list<uint8_t> payload) {
 
 inline Frame power_frame(bool on) { return build_frame(MSG_POWER, {(uint8_t) on}); }
 
-// Send degrees in the unit the kettle is reporting. What a different unit byte does isn't settled yet.
-inline Frame target_frame(uint8_t degrees, bool fahrenheit) { return build_frame(0x01, {degrees, (uint8_t) fahrenheit}); }
+// Use the same unit the kettle is reporting
+inline Frame target_frame(uint8_t degrees, bool fahrenheit) {
+  return build_frame(0x01, {degrees, (uint8_t) fahrenheit});
+}
 
 struct Message {
   uint8_t type;
@@ -66,7 +67,7 @@ struct Message {
 inline uint8_t payload_length(uint8_t type) { return type >= MSG_TARGET && type <= MSG_STOPWATCH ? 2 : 1; }
 
 // Temperature messages keep the unit in the high byte.
-inline bool is_fahrenheit(int value) { return (value >> 8) == UNIT_F; }
+inline bool is_fahrenheit(int value) { return (value >> 8) == 1; }
 inline float to_fahrenheit(int value) {
   float degrees = value & 0xFF;
   return is_fahrenheit(value) ? degrees : degrees * 1.8f + 32.0f;
@@ -82,7 +83,6 @@ class Parser {
       this->drop_(1);
     this->buffer_[this->size_++] = byte;
   }
-  void clear() { this->size_ = 0; }
 
   // Gets the next message. With `complete` set, no more bytes are coming for now, so a
   // half-received message is thrown away instead of waited for.
@@ -152,9 +152,8 @@ class RiseRate {
     this->times_[this->count_++] = now;
   }
   bool ready() const { return this->count_ == SAMPLES && this->times_[SAMPLES - 1] - this->times_[0] >= 3000; }
+  // Only means something once ready()
   float rate() const {
-    if (!this->ready())
-      return 0.0f;
     return (this->temps_[SAMPLES - 1] - this->temps_[0]) * 1000.0f / (this->times_[SAMPLES - 1] - this->times_[0]);
   }
 

@@ -1,55 +1,38 @@
 # esphome-stagg-ekg
 
-Local control of the **original Fellow Stagg EKG** kettle (the one without
-Bluetooth or Wi-Fi) from [ESPHome](https://esphome.io) and Home Assistant.
+[![CI](https://github.com/elliotmatson/esphome-stagg-ekg/actions/workflows/ci.yml/badge.svg)](https://github.com/elliotmatson/esphome-stagg-ekg/actions/workflows/ci.yml)
 
-The original EKG's display board has an unused 4-pin connector
-labelled **CON4 bluetooth**, with 5 V, ground and a serial port. It turns out to
-speak a simple protocol. An ESP32 plugged into it can read everything the kettle
-knows, set the temperature, and turn it on and off.
+An [ESPHome](https://esphome.io) component that adds local control to the **original Fellow Stagg EKG**, the one without Bluetooth or Wi-Fi.
 
-![Wiring diagram: CON4 +5V to 5V, GND to GND, TXD to GPIO4, RXD to GPIO5](docs/images/wiring.png)
+The display board in the base has an unused 4-pin connector labelled `CON4 bluetooth`, with 5V, ground, and a serial port. If you connect an ESP32 to it, you can read everything the kettle knows, set the temperature, and turn it on and off from Home Assistant. The dial and switches on the kettle still work like normal.
+
+![Wiring diagram: CON4 +5V to 5V, GND to GND, TXD to GPIO4, RXD to GPIO5](docs/images/wiring.svg)
 
 > [!WARNING]
-> - **There is mains voltage inside the base.** Unplug it from the wall before
->   you open it.
-> - **Never connect USB to the ESP32 while the base is plugged in.** Flash it
->   first, then update it over Wi-Fi.
-> - **The kettle can't measure how much water is in it.** Turning on a heater
->   remotely is your responsibility. See [Low water shutoff](#low-water-shutoff).
-> - Opening the kettle ends its warranty. This project isn't affiliated with or
->   endorsed by Fellow.
+> - **There is mains voltage inside the base.** Unplug it before you open it.
+> - **Never plug USB into the ESP32 while the base is plugged into the wall.** Flash it first, then use OTA updates.
+> - You're turning on a heater remotely, and the kettle doesn't know if it's empty. The [low water shutoff](#low-water-shutoff) is only a backup.
+
+This isn't affiliated with Fellow, and opening your kettle will probably void the warranty.
 
 ## Features
-
-- On/off and target temperature, as a Home Assistant water heater
-- Water temperature, heating rate, brew stopwatch and time left on hold
-- Whether the kettle is on its base, on hold, and at its target
-- Named presets
-- Won't turn the kettle on while it is off its base
-- Puts your target back after a power cut (the kettle itself goes back to 212 °F)
-- Optional low water shutoff
-- The dial and switches keep working as before
+- **On/off and target temperature** - shows up as a water heater in Home Assistant
+- **Sensors** - water temperature, hold time, brew stopwatch, and if it's on the base
+- **Presets** - name your favorite temperatures
+- **Water amount** - estimated from how fast it heats up
+- **Remembers your temperature** - the kettle goes back to 212°F when it loses power, so this sets it back
+- **Won't turn on if it's off the base**
 
 ## Compatibility
+I've only tested this on my own kettle, which has a `MY-EKG-100 Display Panel V1.1` board. If you have a different version, look for a `CON4` connector with the same labels. If you try it, open an issue and let me know if it worked!
 
-| Kettle | Works? |
-|---|---|
-| Stagg EKG, board `MY-EKG-100 Display Panel V1.1` | Yes, this is the one it was built on |
-| Stagg EKG, other board versions | Unknown. Check for a `CON4` connector with the same labels |
-| Stagg EKG+ (Bluetooth), EKG Pro, Corvo EKG | Not tested |
-
-So far this has been tested on **one kettle**. If yours works, or doesn't,
-please open an issue with your board version.
-
-## Hardware
-
-An ESP32-S3 SuperMini, four wires, and about half an hour.
-See **[docs/HARDWARE.md](docs/HARDWARE.md)**.
+The EKG+ and EKG Pro are different, and I haven't tested either one.
 
 ## Installation
+1. Edit [`example.yaml`](example.yaml) and flash it to your ESP32. You'll need ESPHome 2026.12 or newer.
+2. Wire it to the kettle. See [Hardware](docs/HARDWARE.md).
 
-[`example.yaml`](example.yaml) is a complete config. The parts that matter:
+If you already have a config, these are the parts you need:
 
 ```yaml
 external_components:
@@ -57,8 +40,8 @@ external_components:
     components: [stagg_ekg]
 
 uart:
-  rx_pin: GPIO4            # CON4 TXD
-  tx_pin:                  # CON4 RXD
+  rx_pin: GPIO4         # CON4 TXD
+  tx_pin:               # CON4 RXD
     number: GPIO5
     mode:
       output: true
@@ -70,61 +53,25 @@ stagg_ekg:
 water_heater:
   - platform: stagg_ekg
     name: Kettle
-    unit_of_measurement: °F
+    unit_of_measurement: °F   # default is °C
 ```
 
-Requires ESPHome 2026.12 or newer.
-
 ## Configuration
+[`example.yaml`](example.yaml) has all of the sensors in it, just remove the ones you don't want. Here are the ones that need some explaining:
 
-### `stagg_ekg`
-
-| Option | Default | |
-|---|---|---|
-| `restore_target` | `true` | Set the last target again after the kettle loses power |
-| `low_water_shutoff` | off | See [low water shutoff](#low-water-shutoff) |
-| `fill_calibration` | 120 V kettle | See [fill level](#fill-level) |
-| `uart_id` | | Only needed with more than one UART |
-
-### `water_heater`
-
-`unit_of_measurement` is `°C` (default) or `°F`. The kettle takes whole degrees
-in the unit its own C/F switch is set to, from 40 to 100 °C (104 to 212 °F).
-While it is on, the state reads `electric`, which is Home Assistant's name for an
-electric heater that is running.
-
-### `sensor`
-
-| Key | |
+| Sensor | Meaning |
 |---|---|
-| `water_temperature` | Unknown while the kettle is off its base |
-| `heating_rate` | Average over about 5 seconds. `unit_of_measurement`: `°C/s` or `°F/s` |
-| `water_amount` | Estimated water in grams. See [fill level](#fill-level) |
-| `fill_level` | The same, as a percentage of 900 g |
-| `hold_remaining` | Seconds left keeping the water warm, once it reaches the target. 60 minutes with the hold switch on, 5 with it off. Keeps counting while the kettle is lifted, though the kettle starts over once it is back at temperature. Unknown when it isn't counting |
-| `stopwatch` | The brew stopwatch, in seconds. Unknown when it isn't running |
+| `hold_remaining` | Time left keeping the water hot, 60 minutes with the hold switch on or 5 with it off. The kettle starts this over every time you lift it. |
+| `stopwatch` | The kettle's brew timer. |
+| `water_amount`, `fill_level` | Estimated water in grams, and as a percent of 900g. See [Water amount](#water-amount). |
+| `low_water` | The low water shutoff turned the kettle off. Lift the kettle to clear it. |
+| `link` | The kettle is responding. |
 
-### `text_sensor`
+`hold_remaining` and `stopwatch` are also available as a `text_sensor`, which shows them like `5:44` instead of seconds.
 
-| Key | |
-|---|---|
-| `hold_remaining`, `stopwatch` | The same times written like a clock, such as `5:44`. `Off` when not running |
+While the kettle is on, Home Assistant shows it as "Electric". Water heaters don't have a plain "On" state, so that was the closest option.
 
-Give them different names from the sensors, because Home Assistant puts both under `sensor.`.
-
-### `binary_sensor`
-
-| Key | |
-|---|---|
-| `power` | The kettle is on |
-| `hold` | Position of the hold switch |
-| `on_base` | The kettle is on its base |
-| `target_reached` | The water has reached the target |
-| `low_water` | The low water shutoff tripped. Clears when the kettle is lifted |
-| `link` | The kettle is answering |
-
-### `select`
-
+### Presets
 ```yaml
 select:
   - platform: stagg_ekg
@@ -134,101 +81,52 @@ select:
       Coffee: 198 °F
       Boiling: 212 °F
 ```
-
-Shows `Custom` when the target isn't one of the presets. Picking a preset only
-sets the target; it never turns the kettle on.
+These only change the temperature, they don't turn the kettle on. It shows `Custom` for any other temperature.
 
 ### Power switch
-
 ```yaml
 switch:
   - platform: stagg_ekg
     power:
       name: Power
 ```
-
-The water heater already turns the kettle on and off, but Home Assistant's device
-page shows no toggle for it. This adds one, with the same checks: it won't turn on
-off its base or after a low water shutoff. It is never restored after a restart.
-
-> [!WARNING]
-> Anything that turns on a group of switches can now start the kettle.
-
-### Hold and C/F
-
-This component only reads the hold and C/F switches. No message was found that sets
-hold. The kettle's display may follow the unit in a temperature command, but that
-isn't confirmed. Home Assistant converts temperatures to your own unit either way.
-
-### Fill level
-
-The kettle has no scale or level sensor, so `water_amount` and `fill_level` are
-worked out from how fast the water heats. They need about 50 °F (28 °C) of steady
-heating, so a kettle that starts cool gives an estimate 30 to 60 °F before it is ready.
-
-They read unknown whenever the answer isn't clear:
-
-- before it has heated enough, or when it started hot and only needed topping up
-- once the kettle is lifted, since some may have been poured out
-- when the temperature drops suddenly, since cold water was probably added
-- after it has cooled below 100 °F, when added water no longer shows
-
-The default was set with 300 g and 900 g on one 120 V kettle, and gave 510 g for
-500 g. Other kettles and mains voltages heat at a different speed, so calibrate yours.
-Heat two known amounts from cool, and note the average rate in °F per second between
-about 30 °F above the start and 15 °F below the target:
-
-```yaml
-stagg_ekg:
-  fill_calibration:
-    heat: 470     # (grams 2 - grams 1) / (1 / rate 2 - 1 / rate 1)
-    offset: 6     # grams 1 - heat / rate 1
-```
+This is optional, since the water heater can already turn the kettle on and off. It's useful if you want a normal toggle, but keep in mind that anything that turns on a group of switches can also turn on your kettle.
 
 ### Low water shutoff
-
 ```yaml
 stagg_ekg:
   low_water_shutoff:
-    rise_limit: 3 °F/s   # the default. °C/s works too
+    rise_limit: 3 °F/s   # default, can also be °C/s
 ```
+A nearly empty kettle heats up really fast, so this turns it off if the temperature rises faster than the limit. It won't turn back on until you lift the kettle. It's off by default.
 
-It is off unless `low_water_shutoff:` is there. Less water heats up faster, so a very fast rise means the kettle is nearly empty.
-When it sees one, it turns the kettle off and refuses to turn it on again until
-the kettle has been lifted.
+Mine peaked at 1.4°F/s with 500g of water, 2.4°F/s with 300g, and 4.4 to 5°F/s when it was almost empty.
 
 > [!CAUTION]
-> **Treat this as a backup, not as protection against an empty kettle.** The
-> temperature reading lags about 20 seconds behind the heater, so it can't react
-> any sooner than that. It hasn't been tested with a completely empty kettle.
+> Don't rely on this to protect an empty kettle. The temperature reading is about 20 seconds behind the heater, and I haven't tested it completely dry.
 
-Measured on one kettle: at most 1.4 °F/s with 500 g of water, 2.4 °F/s with 300 g,
-and 4.4 to 5.0 °F/s with roughly 160 g.
+### Water amount
+There's no scale in the kettle, so this is based on how fast the water heats up. It needs to heat about 50°F before it can give you a number, so it works best when you start with cool water. It shows unknown if:
+- It hasn't heated enough yet, or the water was already hot
+- You lifted the kettle, since you probably poured some out
+- The temperature suddenly dropped, since you probably added water
+- It cooled below 100°F
 
-## Home Assistant
-
-Automations for a Live Activity, a "turn the kettle on?" question in the
-morning, and dashboard cards are in
-**[docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md)**.
-
-## How it works
-
-The protocol, and how it was found, is in **[docs/PROTOCOL.md](docs/PROTOCOL.md)**.
-
-The kettle logic has no ESPHome dependencies and is tested against a simulated
-kettle:
-
-```sh
-g++ -std=c++20 -I components/stagg_ekg tests/test_kettle_link.cpp -o /tmp/test && /tmp/test
+The defaults are from my kettle on 120V, so you may need to calibrate yours. Heat two different amounts of cool water, find how fast each one heated in °F per second (skip the first 30°F and the last 15°F), and then set:
+```yaml
+stagg_ekg:
+  fill_calibration:
+    heat: 470     # (grams2 - grams1) / (1/rate2 - 1/rate1)
+    offset: 6     # grams1 - heat/rate1
 ```
 
-## Credits
+### Other options
+Set `restore_target: false` under `stagg_ekg` if you don't want it to set your temperature back after the kettle loses power.
 
-- [tlyakhov/fellow-stagg-ekg-plus](https://github.com/tlyakhov/fellow-stagg-ekg-plus)
-  and [levi/stagg-ekg-plus-ha](https://github.com/levi/stagg-ekg-plus-ha)
-  worked out the Bluetooth protocol of the EKG+. The original kettle's serial
-  messages use the same numbering.
+## More
+- [Hardware](docs/HARDWARE.md) - parts, wiring, and putting it back together
+- [Home Assistant](docs/HOME_ASSISTANT.md) - automations for an iOS Live Activity, and for asking if you want the kettle on in the morning
+- [Protocol](docs/PROTOCOL.md) - how the kettle talks, if you want to build something else with it
 
-## License
-
-[MIT](LICENSE)
+## Thanks
+[tlyakhov/fellow-stagg-ekg-plus](https://github.com/tlyakhov/fellow-stagg-ekg-plus) and [levi/stagg-ekg-plus-ha](https://github.com/levi/stagg-ekg-plus-ha) figured out the EKG+ Bluetooth protocol. This kettle uses the same message numbers, which made it a lot easier to work out.

@@ -1,5 +1,5 @@
-# A complete config for an ESP32-S3 SuperMini wired as in docs/HARDWARE.md.
-# Everything except stagg_ekg: and uart: is optional.
+# Full config for an ESP32-S3 SuperMini, wired like docs/HARDWARE.md.
+# Remove any of the sensors you don't want.
 
 esphome:
   name: stagg-kettle
@@ -23,8 +23,8 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  output_power: 8.5dB   # smaller current peaks on the kettle's 5 V supply
-  ap:                   # a way back in once the base is closed
+  output_power: 8.5dB   # easier on the kettle's 5V supply
+  ap:                   # in case it can't find your Wi-Fi after the base is closed
     ssid: Stagg Kettle Fallback
     password: !secret fallback_password
 
@@ -40,17 +40,17 @@ uart:
     number: GPIO5
     mode:
       output: true
-      open_drain: true  # only ever pulls low; the kettle's side makes the high level
+      open_drain: true  # so the ESP32 never puts 3.3V on the 5V line
   baud_rate: 9600
 
 stagg_ekg:
-  # A backup only. Read "Low water shutoff" in the README first.
+  # Only a backup, see the README
   low_water_shutoff:
     rise_limit: 3 °F/s
 
 water_heater:
   - platform: stagg_ekg
-    name: None          # use the device's name
+    name: None          # uses the device name
     unit_of_measurement: °F
 
 select:
@@ -99,7 +99,7 @@ binary_sensor:
     link:
       name: Link
 
-# Optional on/off toggle. Leave it out if anything turns on groups of switches.
+# Optional toggle. Anything that turns on a group of switches will also turn on the kettle.
 # switch:
 #   - platform: stagg_ekg
 #     power:

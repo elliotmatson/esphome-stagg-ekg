@@ -56,9 +56,9 @@ class StaggEKG : public Component, public uart::UARTDevice {
   void set_heating_rate_in_celsius(bool celsius) { this->rate_in_celsius_ = celsius; }
 
   KettleLink &get_link() { return this->link_; }
-  // Both log the reason when they refuse. Returns true if the command was accepted.
-  bool request_power(bool on);
-  bool request_target_f(float fahrenheit);
+  // These log the reason if the kettle can't do it
+  void request_power(bool on);
+  void request_target_f(float fahrenheit);
 
   // Called when the state may have changed, at most once per loop
   template<typename F> void add_on_update_callback(F &&callback) {
