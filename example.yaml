@@ -92,6 +92,9 @@ binary_sensor:
 # A backup only. Read "Low water shutoff" in the README first.
 switch:
   - platform: stagg_ekg
+    # Optional on/off toggle. Leave it out if anything turns on groups of switches.
+    # power:
+    #   name: Power
     low_water_shutoff:
       name: Low Water Shutoff
 

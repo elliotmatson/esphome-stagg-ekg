@@ -78,6 +78,8 @@ binary_sensor:
 
 switch:
   - platform: stagg_ekg
+    power:
+      name: Power Switch
     low_water_shutoff:
       name: Low Water Shutoff
 

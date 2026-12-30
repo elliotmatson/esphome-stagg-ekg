@@ -129,6 +129,27 @@ select:
 Shows `Custom` when the target isn't one of the presets. Picking a preset only
 sets the target; it never turns the kettle on.
 
+### Power switch
+
+```yaml
+switch:
+  - platform: stagg_ekg
+    power:
+      name: Power
+```
+
+The water heater already turns the kettle on and off, but Home Assistant's device
+page shows no toggle for it. This adds one, with the same checks: it won't turn on
+off its base or after a low water shutoff. It is never restored after a restart.
+
+> [!WARNING]
+> Anything that turns on a group of switches can now start the kettle.
+
+### What can't be changed
+
+The hold switch and the C/F switch can only be read. No message was found that sets
+them. Home Assistant converts temperatures to your own unit either way.
+
 ### Fill level
 
 The kettle has no scale or level sensor, so `water_amount` and `fill_level` are
