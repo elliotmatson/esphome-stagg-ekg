@@ -28,7 +28,7 @@ struct FakeKettle {
   int target = 212;        // in the switch's unit
   float water = 70;        // F
   float f_per_second = 1.0f;
-  int wake_on = 60;        // which wake frame it reacts to
+  bool stays_asleep = false;
   int commands = 0, off_commands = 0;
   uint32_t last_report = 0;
   Parser parser;
@@ -38,7 +38,7 @@ struct FakeKettle {
     target = fahrenheit ? 212 : 100;
   }
   void hear(const Frame &frame) {
-    if (frame == wake_frame(wake_on))
+    if (frame == wake_frame() && !stays_asleep)
       awake = true;
     if (!awake || frame.size() < 5)
       return;
@@ -119,10 +119,7 @@ static void test_frames() {
   CHECK((power_frame(false) == Frame{0xEF, 0x00, 0x00, 0xEF, 0x00}));  // captured, turned it off
   CHECK((target_frame(198, true) == Frame{0xEF, 0x01, 0xC6, 0x01, 0xB5, 0x02}));
   CHECK((build_frame(MSG_ASLEEP, {0}) == Frame{0xEF, 0x0A, 0x00, 0xEF, 0x0A}));  // captured heartbeat
-  CHECK((wake_frame(0) == build_frame(0x08, {0xDE})));
-  CHECK((wake_frame(0x21) == build_frame(0x08, {0xFF})));
-  CHECK((wake_frame(0x22) == build_frame(0x09, {0x00})));
-  CHECK((wake_frame(WAKE_FRAMES - 1) == build_frame(0x09, {0x47})));
+  CHECK((wake_frame() == Frame{0xEF, 0x09, 0x0A, 0xF9, 0x09}));  // found on the bench, wakes the link
 }
 
 static void test_parser() {
@@ -207,11 +204,11 @@ static void test_esp_restart_keeps_dial_target() {
 
 static void test_wake_retries() {
   Bench b;
-  b.kettle.wake_on = -5;  // doesn't react
+  b.kettle.stays_asleep = true;
   b.run(20);
   CHECK(!b.link.up());
-  b.kettle.wake_on = 105;
-  b.run(30);
+  b.kettle.stays_asleep = false;
+  b.run(5);
   CHECK(b.link.up());
 }
 

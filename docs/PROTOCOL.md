@@ -59,14 +59,30 @@ The unit follows the kettle's C/F switch.
 - Alternating the unit byte quickly, to start the hidden Wormy game the way the
   C/F switch does.
 
-<!-- WAKE -->
+## Waking the link
+
+After power-on the kettle repeats `EF 0A 00 EF 0A` and ignores its connector until
+something answers with:
+
+```
+EF 09 0A F9 09
+```
+
+Type `09` appears to mean "got it", with the type being acknowledged as its payload,
+so this says "I heard your `0A`". The status messages start about a quarter of a
+second later.
+
+Tested by sending candidates one at a time: `EF 08 DE` and `EF 09 00` to `EF 09 09`
+did nothing. The kettle doesn't remember it. After a power cut it stays asleep until
+it is answered again. Using the Bluetooth menu can also put it back to sleep.
 
 ## How this was found
 
 Listening on CON4 showed only the heartbeat. Its last two bytes repeat the first
 two, which pointed to the alternating checksum that the EKG+ uses over Bluetooth.
 Sending every one-byte message with that checksum, in order, with the kettle off
-its base, woke it up within two minutes. The status messages then lined up with the
+its base, woke it up within two minutes, and testing them one by one later showed which
+one did it. The status messages then lined up with the
 numbering that others had already worked out for the EKG+:
 
 - [tlyakhov/fellow-stagg-ekg-plus](https://github.com/tlyakhov/fellow-stagg-ekg-plus)

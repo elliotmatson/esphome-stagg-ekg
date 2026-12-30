@@ -24,7 +24,8 @@ enum MessageType : uint8_t {
   MSG_UNKNOWN_07 = 0x07,
   MSG_ON_BASE = 0x08,  // 1 = on its base
   MSG_COUNT = 0x09,
-  MSG_ASLEEP = 0x0A,  // sent every 3 s, instead of everything else, until something answers
+  MSG_ACKNOWLEDGE = 0x09,  // to the kettle: the payload is the type being acknowledged
+  MSG_ASLEEP = 0x0A,       // sent every 3 s, instead of everything else, until something answers
 };
 
 static constexpr uint8_t FRAME_START = 0xEF;
@@ -130,13 +131,8 @@ class Parser {
   size_t size_{0};
 };
 
-// The kettle only starts talking once it has heard one of these: EF 08 DE .. EF 08 FF, then
-// EF 09 00 .. EF 09 47. It has woken around EF 09 00 .. EF 09 11 every time, but which one does
-// it hasn't been pinned down, so all of them are sent until it answers.
-static constexpr int WAKE_FRAMES = 0x22 + 0x48;
-inline Frame wake_frame(int index) {
-  return index < 0x22 ? build_frame(0x08, {(uint8_t) (0xDE + index)}) : build_frame(0x09, {(uint8_t) (index - 0x22)});
-}
+// Answers MSG_ASLEEP: "got your 0A". The kettle wakes up about a quarter of a second later.
+inline Frame wake_frame() { return build_frame(MSG_ACKNOWLEDGE, {MSG_ASLEEP}); }
 
 // How fast the water is warming up, in F per second, over about 5 seconds.
 class RiseRate {

@@ -61,7 +61,6 @@ class KettleLink {
       this->drain_(true, now);
     if (this->up_ && now - this->last_message_ > LINK_TIMEOUT)
       this->link_down_();
-    this->tick_wake_(now);
     this->tick_commands_(now);
   }
 
@@ -115,8 +114,6 @@ class KettleLink {
 
  protected:
   static constexpr uint32_t LINK_TIMEOUT = 10000;
-  static constexpr uint32_t WAKE_SPACING = 17;  // 5 bytes take 5 ms at 9600 baud
-  static constexpr uint32_t WAKE_RETRY = 30000;
   static constexpr uint32_t COMMAND_SPACING = 1500;  // the kettle reports about once a second
   static constexpr int COMMAND_TRIES = 3;
   static constexpr int OFF_TRIES = 20;
@@ -141,11 +138,8 @@ class KettleLink {
     if (message.type == MSG_ASLEEP) {
       if (this->up_)
         this->link_down_();
-      if (this->wake_index_ < 0 && (!this->wake_tried_ || now - this->wake_started_ >= WAKE_RETRY)) {
-        this->wake_index_ = 0;
-        this->wake_started_ = this->wake_last_ = now;
-        this->wake_tried_ = true;
-      }
+      this->was_asleep_ = true;
+      this->send_(wake_frame());
       return;
     }
     if (message.type >= MSG_COUNT)
@@ -154,12 +148,11 @@ class KettleLink {
     this->last_message_ = now;
     if (!this->up_) {
       this->up_ = true;
-      // Only a kettle that lost power needs waking, and that is when it forgets its target
-      this->restoring_ = this->wake_index_ >= 0 && this->restore_target_ && this->saved_target_ > 0;
+      // It falls asleep when it loses power, and that is also when it forgets its target
+      this->restoring_ = this->was_asleep_ && this->restore_target_ && this->saved_target_ > 0;
+      this->was_asleep_ = false;
       this->event_(Event::LINK_UP);
     }
-    this->wake_index_ = -1;
-    this->wake_tried_ = false;
     this->values_[message.type] = message.value();
 
     switch (message.type) {
@@ -235,17 +228,6 @@ class KettleLink {
     this->event_(Event::LINK_DOWN);
   }
 
-  void tick_wake_(uint32_t now) {
-    if (this->wake_index_ < 0 || now - this->wake_last_ < WAKE_SPACING)
-      return;
-    this->wake_last_ = now;
-    if (this->wake_index_ < WAKE_FRAMES) {
-      this->send_(wake_frame(this->wake_index_++));
-    } else if (now - this->wake_started_ > WAKE_FRAMES * WAKE_SPACING * 2 + 4000) {
-      this->wake_index_ = -1;  // leave time for a late answer before calling it a failure
-    }
-  }
-
   void tick_commands_(uint32_t now) {
     if (!this->up_)
       return;
@@ -285,12 +267,9 @@ class KettleLink {
 
   uint32_t last_byte_{0};
   uint32_t last_message_{0};
-  uint32_t wake_started_{0};
-  uint32_t wake_last_{0};
   uint32_t target_sent_{0};
   uint32_t power_sent_{0};
   float rise_limit_{3.0f};
-  int wake_index_{-1};    // next wake frame to send, -1 = idle
   int want_target_{-1};   // F, -1 = nothing pending
   int want_power_{-1};    // -1 = nothing pending
   int saved_target_{-1};  // F, the last target the kettle confirmed
@@ -299,7 +278,7 @@ class KettleLink {
   bool target_due_{false};
   bool power_due_{false};
   bool up_{false};
-  bool wake_tried_{false};
+  bool was_asleep_{false};
   bool restore_target_{true};
   bool restoring_{false};
   bool shutoff_{false};
