@@ -50,8 +50,9 @@ The hold time starts at 3600 with the hold switch on, or 300 with it off, once t
 | Turn off | `EF 00 00 EF 00` |
 | Set the target | `EF 01 <degrees> <unit> <sums>` |
 
-There's no reply to these, so watch the messages above to see if it worked. For the target, use the same unit that the kettle is sending.
+There's no reply to these, so watch the messages above to see if it worked.
 
-## What we don't know
-- **If you can change the unit.** Sending 92°C to a kettle set to °F gave a target of 104°F, which is the minimum in °F, but it's also 40°C, the minimum in °C. The screen did change units when I switched back and forth quickly.
-- **If you can change the hold time or stopwatch.** Sending types `02` to `07` didn't do anything, so they're probably read only.
+The kettle ignores the unit when you set the target, and always uses whatever the C/F switch is set to. With mine on °F, sending 150°C set it to 150°F, and 90°C set it to 104°F, which is the lowest it goes.
+
+## Read only
+I couldn't find a way to change the hold switch, hold time, or stopwatch. Sending types `02` to `07` didn't do anything.

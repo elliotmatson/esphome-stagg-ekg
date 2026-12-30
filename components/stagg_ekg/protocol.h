@@ -52,7 +52,7 @@ inline Frame build_frame(uint8_t type, std::initializer_list<uint8_t> payload) {
 
 inline Frame power_frame(bool on) { return build_frame(MSG_POWER, {(uint8_t) on}); }
 
-// Use the same unit the kettle is reporting
+// The kettle ignores the unit and uses its C/F switch, so convert to the unit it is reporting
 inline Frame target_frame(uint8_t degrees, bool fahrenheit) {
   return build_frame(0x01, {degrees, (uint8_t) fahrenheit});
 }
