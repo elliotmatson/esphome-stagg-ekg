@@ -106,13 +106,37 @@ Mine peaked at 1.4°F/s with 500g of water, 2.4°F/s with 300g, and 4.4 to 5°F/
 > Don't rely on this to protect an empty kettle. The temperature reading is about 20 seconds behind the heater, and I haven't tested it completely dry.
 
 ### Water amount
-There's no scale in the kettle, so this is based on how fast the water heats up. It needs to heat about 50°F before it can give you a number, so it works best when you start with cool water. It shows unknown if:
-- It hasn't heated enough yet, or the water was already hot
-- You lifted the kettle, since you probably poured some out
-- The temperature suddenly dropped, since you probably added water
-- It cooled below 100°F
+There's no scale in the kettle, so this is based on how fast the water heats up. The heater always runs at about the same power, so twice the water takes twice as long to heat:
 
-The defaults are from my kettle on 120V, so you may need to calibrate yours. Heat two different amounts of cool water, find how fast each one heated in °F per second (skip the first 30°F and the last 15°F), and then set:
+```
+grams = 470 / (°F per second) + 6
+```
+
+The 470 is how much heat the water gets, which works out to about 1100W. The 6 is a small correction to fit my measurements. I used 300g and 900g to get those numbers, then checked them with 500g:
+
+| Water | Heating rate | Estimate |
+| --- | --- | --- |
+| 300g | 1.60°F/s | 300g |
+| 500g | 0.94°F/s | 510g |
+| 900g | 0.526°F/s | 900g |
+
+Each time the kettle heats up:
+1. It ignores the first 25°F, since the temperature reading is about 20 seconds behind the heater.
+2. It fits a straight line through the readings after that, and the slope is the heating rate. A line works better than comparing two readings, since the kettle only reports whole degrees.
+3. After another 25°F, it shows the first estimate, and keeps updating it as the water heats.
+4. It stops 12°F below the target, since the kettle starts to ease off there. The last estimate stays while the water is hot.
+
+The estimate is rounded to 10g and stops at 900g, which is about the fill line. `fill_level` is the same number as a percent of 900g.
+
+Since it needs 50°F of heating before it gets close to the target, it works best when you start with cool water. For a 198°F target, the water needs to start below about 135°F. It shows unknown if:
+- It hasn't heated enough yet, or the water was already hot
+- The readings don't fit a straight line, or the answer doesn't make sense
+- You lifted the kettle, since you probably poured some out
+- The temperature dropped 4°F or more within 15 seconds, since you probably added water
+- It's off and cooled below 100°F, since adding more water wouldn't be noticeable
+
+#### Calibration
+The defaults are from my kettle on 120V, so you may need to calibrate yours, especially if your voltage is different. Heat two different amounts of cool water, find how fast each one heated in °F per second (skip the first 30°F and the last 15°F), and then set:
 ```yaml
 stagg_ekg:
   fill_calibration:
