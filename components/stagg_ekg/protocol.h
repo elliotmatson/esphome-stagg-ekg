@@ -53,7 +53,7 @@ inline Frame build_frame(uint8_t type, std::initializer_list<uint8_t> payload) {
 
 inline Frame power_frame(bool on) { return build_frame(MSG_POWER, {(uint8_t) on}); }
 
-// The kettle reads the number in whatever unit its C/F switch is set to and ignores the unit byte.
+// Send degrees in the unit the kettle is reporting. What a different unit byte does isn't settled yet.
 inline Frame target_frame(uint8_t degrees, bool fahrenheit) { return build_frame(0x01, {degrees, (uint8_t) fahrenheit}); }
 
 struct Message {
