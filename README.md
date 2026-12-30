@@ -145,10 +145,11 @@ off its base or after a low water shutoff. It is never restored after a restart.
 > [!WARNING]
 > Anything that turns on a group of switches can now start the kettle.
 
-### What can't be changed
+### Hold and C/F
 
-The hold switch and the C/F switch can only be read. No message was found that sets
-them. Home Assistant converts temperatures to your own unit either way.
+This component only reads the hold and C/F switches. No message was found that sets
+hold. The kettle's display may follow the unit in a temperature command, but that
+isn't confirmed. Home Assistant converts temperatures to your own unit either way.
 
 ### Fill level
 

@@ -47,8 +47,11 @@ The unit follows the kettle's C/F switch.
 | Turn off | `EF 00 00 EF 00` |
 | Set the target | `EF 01 <degrees> <unit> <sums>` |
 
-- The degrees are read **in the unit the C/F switch is set to**. The unit byte is
-  ignored: asking for 92 °C on a kettle set to °F gives 104 °F, its minimum.
+- Send the degrees **in the unit the kettle is currently reporting**, with the matching
+  unit byte.
+- What a different unit byte does isn't settled. Sending 92 with the °C unit to a kettle
+  set to °F gave a target of 104 °F, its minimum, which is also 40 °C, the minimum in °C.
+  When the unit byte was alternated quickly, the display was seen changing units.
 - There is no acknowledgement. Watch the status messages to see if it worked.
 - After losing power, the target goes back to 212 °F.
 
