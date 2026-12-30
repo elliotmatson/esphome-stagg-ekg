@@ -118,7 +118,8 @@ void StaggEKG::publish_() {
   publish_value(this->heating_rate_sensor_, this->rate_in_celsius_ ? rate / 1.8f : rate);
   publish_value(this->water_amount_sensor_, link.fill().known() ? link.fill().grams() : NAN);
   publish_value(this->fill_level_sensor_, link.fill().known() ? link.fill().percent() : NAN);
-  publish_value(this->hold_remaining_sensor_, link.hold_counting() ? link.value(MSG_HOLD_COUNTDOWN) : NAN);
+  int hold = this->link_.hold_remaining(millis());
+  publish_value(this->hold_remaining_sensor_, hold > 0 ? hold : NAN);
   bool running = link.known(MSG_STOPWATCH) && link.value(MSG_STOPWATCH) != STOPWATCH_OFF;
   publish_value(this->stopwatch_sensor_, running ? link.value(MSG_STOPWATCH) : NAN);
 #endif

@@ -25,6 +25,7 @@ struct FakeKettle {
   bool awake = false, on = false, hold = true, on_base = true, fahrenheit = true;
   bool deaf = false;       // ignores commands
   bool ignore_off = false;
+  int countdown = 0;
   int target = 212;        // in the switch's unit
   float water = 70;        // F
   float f_per_second = 1.0f;
@@ -69,7 +70,7 @@ struct FakeKettle {
     add(build_frame(MSG_HOLD, {(uint8_t) hold}));
     add(build_frame(MSG_TARGET, {(uint8_t) target, unit}));
     add(build_frame(MSG_WATER, {(uint8_t) shown(water), unit}));
-    add(build_frame(MSG_HOLD_COUNTDOWN, {0, 0}));
+    add(build_frame(MSG_HOLD_COUNTDOWN, {(uint8_t) (countdown & 0xFF), (uint8_t) (countdown >> 8)}));
     add(build_frame(MSG_STOPWATCH, {0xFF, 0xFF}));
     add(build_frame(MSG_TARGET_REACHED, {0}));
     add(build_frame(MSG_UNKNOWN_07, {0}));
@@ -386,6 +387,45 @@ static void test_fill_level_unknown() {
   CHECK(!cooled.link.fill().known());
 }
 
+static void test_hold_timer() {
+  Bench b;
+  b.run(10);
+  b.link.request_power(true);
+  b.kettle.f_per_second = 0;
+  b.run(5);
+  CHECK(b.link.hold_remaining(b.now) == 0);  // still heating
+  b.kettle.countdown = 3600;
+  b.run(1);
+  b.kettle.countdown = 3000;
+  b.run(1.5);
+  CHECK(std::abs(b.link.hold_remaining(b.now) - 3000) <= 2);
+
+  b.kettle.on_base = false;  // lifted: the kettle drops its timer, this one goes on
+  b.kettle.countdown = 0;
+  b.run(60);
+  CHECK(std::abs(b.link.hold_remaining(b.now) - 2940) <= 2);
+  b.kettle.on_base = true;
+  b.kettle.countdown = 3600;
+  b.run(1.5);
+  b.kettle.countdown = 3590;  // the kettle's new hour is running
+  b.run(1.5);
+  CHECK(std::abs(b.link.hold_remaining(b.now) - 3590) <= 2);
+
+  b.kettle.hold = false;
+  b.kettle.countdown = 2;
+  b.run(1.5);
+  b.kettle.countdown = 300;  // time is up: it stays at the full time
+  b.run(5);
+  CHECK(b.link.hold_remaining(b.now) == 0);
+
+  b.kettle.countdown = 200;
+  b.run(1.5);
+  CHECK(b.link.hold_remaining(b.now) > 0);
+  b.kettle.on = false;
+  b.run(1.5);
+  CHECK(b.link.hold_remaining(b.now) == 0);
+}
+
 static void test_low_water_disabled() {
   Bench b;
   b.link.set_rise_limit(3.0f);
@@ -509,6 +549,7 @@ int main() {
       {"fill level", test_fill_level},
       {"fill level unknown", test_fill_level_unknown},
       {"fill level survives cooling", test_fill_level_survives_cooling},
+      {"hold timer", test_hold_timer},
       {"low water disabled", test_low_water_disabled},
       {"shutoff holds at the kettle", test_shutoff_holds_at_the_kettle},
       {"shutoff never gives up", test_shutoff_never_gives_up},

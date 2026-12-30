@@ -4,6 +4,7 @@
 // No ESPHome dependencies. tests/test_kettle_link.cpp runs it against a simulated kettle.
 
 #include "fill_level.h"
+#include "hold_timer.h"
 #include "protocol.h"
 
 #include <functional>
@@ -101,11 +102,7 @@ class KettleLink {
   int value(uint8_t type) const { return type < MSG_COUNT ? this->values_[type] : -1; }
   bool flag(uint8_t type) const { return this->value(type) == 1; }
   bool low_water() const { return this->low_water_; }
-  // 0 before the target is reached. Once it runs out, it jumps back to the full time and stays there
-  bool hold_counting() const {
-    int seconds = this->known(MSG_HOLD_COUNTDOWN) ? this->value(MSG_HOLD_COUNTDOWN) : 0;
-    return seconds > 0 && seconds != (this->flag(MSG_HOLD) ? 3600 : 300);
-  }
+  int hold_remaining(uint32_t now) { return this->hold_.remaining(now); }  // seconds, 0 = not running
   const FillLevel &fill() const { return this->fill_; }
   float rise_rate() const { return this->rise_.rate(); }
   bool rise_known() const { return this->heating_() && this->rise_.ready(); }
@@ -169,6 +166,7 @@ class KettleLink {
           this->want_power_ = -1;
         if (!this->flag(MSG_POWER)) {
           this->rise_.reset();
+          this->hold_.reset();
         } else if (this->low_water_ && this->shutoff_ && this->want_power_ < 0) {
           // Still on after every retry, or turned back on at the kettle without lifting it
           this->shut_off_();
@@ -190,6 +188,10 @@ class KettleLink {
           this->fill_.add(to_fahrenheit(message.value()), to_fahrenheit(this->values_[MSG_TARGET]), this->flag(MSG_POWER),
                           this->flag(MSG_ON_BASE), now);
         }
+        break;
+      case MSG_HOLD_COUNTDOWN:
+        if (this->flag(MSG_POWER))
+          this->hold_.report(message.value(), this->flag(MSG_HOLD), now);
         break;
       default:
         break;
@@ -247,6 +249,7 @@ class KettleLink {
     this->low_water_ = false;
     this->rise_.reset();
     this->fill_.reset();
+    this->hold_.reset();
     this->event_(Event::LINK_DOWN);
   }
 
@@ -282,6 +285,7 @@ class KettleLink {
   Parser parser_;
   RiseRate rise_;
   FillLevel fill_;
+  HoldTimer hold_;
   std::array<int, MSG_COUNT> values_ = [] {
     std::array<int, MSG_COUNT> values;
     values.fill(-1);
