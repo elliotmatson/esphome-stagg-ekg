@@ -50,10 +50,6 @@ class StaggEKG : public Component, public uart::UARTDevice {
   template<typename F> void add_on_update_callback(F &&callback) {
     this->update_callback_.add(std::forward<F>(callback));
   }
-  // Called for every valid message from the kettle
-  template<typename F> void add_on_message_callback(F &&callback) {
-    this->message_callback_.add(std::forward<F>(callback));
-  }
 
  protected:
   void on_event_(KettleLink::Event event);
@@ -62,7 +58,6 @@ class StaggEKG : public Component, public uart::UARTDevice {
   KettleLink link_;
   ESPPreferenceObject pref_;
   CallbackManager<void()> update_callback_;
-  CallbackManager<void(const Message &)> message_callback_;
   bool changed_{true};
   bool rate_in_celsius_{true};
 };

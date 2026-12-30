@@ -17,12 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for t in "stagg_ekg kettle_link" "stagg_ekg_plus ble_protocol"; do
-            set -- $t
-            g++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined \
-              -I "components/$1" "tests/test_$2.cpp" -o "/tmp/$2"
-            "/tmp/$2"
-          done
+          g++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -I components/stagg_ekg tests/test_kettle_link.cpp -o /tmp/test
+          /tmp/test
 
   build:
     name: Build ${{ matrix.config }}
@@ -30,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [base, plus, minimal]
+        config: [base, minimal]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

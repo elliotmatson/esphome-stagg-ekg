@@ -19,7 +19,6 @@ void StaggEKG::setup() {
   this->link_.on_message = [this](const Message &message) {
     ESP_LOGV(TAG, "Type %u: %d", message.type, message.value());
     this->changed_ = true;
-    this->message_callback_.call(message);
   };
   this->link_.on_event = [this](KettleLink::Event event) { this->on_event_(event); };
 }
