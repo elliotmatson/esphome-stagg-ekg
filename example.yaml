@@ -65,6 +65,10 @@ sensor:
     heating_rate:
       name: Heating Rate
       unit_of_measurement: °F/s
+    water_amount:
+      name: Water Amount
+    fill_level:
+      name: Fill Level
     hold_remaining:
       name: Hold Remaining
     stopwatch:

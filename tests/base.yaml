@@ -34,6 +34,9 @@ uart:
   baud_rate: 9600
 
 stagg_ekg:
+  fill_calibration:
+    heat: 470
+    offset: 6
   id: kettle
   restore_target: true
 
@@ -49,6 +52,10 @@ sensor:
     heating_rate:
       name: Heating Rate
       unit_of_measurement: °F/s
+    water_amount:
+      name: Water Amount
+    fill_level:
+      name: Fill Level
     hold_remaining:
       name: Hold Remaining
     stopwatch:

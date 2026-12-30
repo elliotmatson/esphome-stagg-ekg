@@ -82,6 +82,7 @@ Requires ESPHome 2026.12 or newer.
 | Option | Default | |
 |---|---|---|
 | `restore_target` | `true` | Set the last target again after the kettle loses power |
+| `fill_calibration` | 120 V kettle | See [fill level](#fill-level) |
 | `uart_id` | | Only needed with more than one UART |
 
 ### `water_heater`
@@ -97,6 +98,8 @@ electric heater that is running.
 |---|---|
 | `water_temperature` | Unknown while the kettle is off its base |
 | `heating_rate` | Average over about 5 seconds. `unit_of_measurement`: `°C/s` or `°F/s` |
+| `water_amount` | Estimated water in grams. See [fill level](#fill-level) |
+| `fill_level` | The same, as a percentage of 900 g |
 | `hold_remaining` | Seconds left on hold. Starts at 3600 when the water reaches the target |
 | `stopwatch` | The brew stopwatch, in seconds. Unknown when it isn't running |
 
@@ -125,6 +128,31 @@ select:
 
 Shows `Custom` when the target isn't one of the presets. Picking a preset only
 sets the target; it never turns the kettle on.
+
+### Fill level
+
+The kettle has no scale or level sensor, so `water_amount` and `fill_level` are
+worked out from how fast the water heats. They need about 50 °F (28 °C) of steady
+heating, so a kettle that starts cool gives an estimate 30 to 60 °F before it is ready.
+
+They read unknown whenever the answer isn't clear:
+
+- before it has heated enough, or when it started hot and only needed topping up
+- once the kettle is lifted, since some may have been poured out
+- when the temperature drops suddenly, since cold water was probably added
+- after it has cooled below 100 °F, when added water no longer shows
+
+The default was set with 300 g and 900 g on one 120 V kettle, and gave 510 g for
+500 g. Other kettles and mains voltages heat at a different speed, so calibrate yours.
+Heat two known amounts from cool, and note the average rate in °F per second between
+about 30 °F above the start and 15 °F below the target:
+
+```yaml
+stagg_ekg:
+  fill_calibration:
+    heat: 470     # (grams 2 - grams 1) / (1 / rate 2 - 1 / rate 1)
+    offset: 6     # grams 1 - heat / rate 1
+```
 
 ### Low water shutoff
 

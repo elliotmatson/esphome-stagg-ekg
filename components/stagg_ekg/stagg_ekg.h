@@ -28,6 +28,8 @@ class StaggEKG : public Component, public uart::UARTDevice {
 #ifdef USE_SENSOR
   SUB_SENSOR(water_temperature)
   SUB_SENSOR(heating_rate)
+  SUB_SENSOR(water_amount)
+  SUB_SENSOR(fill_level)
   SUB_SENSOR(hold_remaining)
   SUB_SENSOR(stopwatch)
 #endif
@@ -39,6 +41,7 @@ class StaggEKG : public Component, public uart::UARTDevice {
   float get_setup_priority() const override { return setup_priority::DATA; }
 
   void set_restore_target(bool restore) { this->link_.set_restore_target(restore); }
+  void set_fill_calibration(float heat, float offset) { this->link_.set_fill_calibration(heat, offset); }
   void set_heating_rate_in_celsius(bool celsius) { this->rate_in_celsius_ = celsius; }
 
   KettleLink &get_link() { return this->link_; }

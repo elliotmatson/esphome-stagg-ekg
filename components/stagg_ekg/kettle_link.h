@@ -3,6 +3,7 @@
 // sending commands until they are confirmed, and the low water shutoff.
 // No ESPHome dependencies. tests/test_kettle_link.cpp runs it against a simulated kettle.
 
+#include "fill_level.h"
 #include "protocol.h"
 
 #include <functional>
@@ -47,6 +48,7 @@ class KettleLink {
   int saved_target() const { return this->saved_target_; }
   void set_shutoff(bool enabled) { this->shutoff_ = enabled; }
   bool shutoff() const { return this->shutoff_; }
+  void set_fill_calibration(float heat, float offset) { this->fill_.set_calibration(heat, offset); }
   void set_rise_limit(float f_per_second) { this->rise_limit_ = f_per_second; }
 
   // --- driving it
@@ -99,6 +101,7 @@ class KettleLink {
   int value(uint8_t type) const { return type < MSG_COUNT ? this->values_[type] : -1; }
   bool flag(uint8_t type) const { return this->value(type) == 1; }
   bool low_water() const { return this->low_water_; }
+  const FillLevel &fill() const { return this->fill_; }
   float rise_rate() const { return this->rise_.rate(); }
   bool rise_known() const { return this->heating_() && this->rise_.ready(); }
   bool shows_fahrenheit() const { return is_fahrenheit(this->values_[MSG_TARGET]); }
@@ -169,6 +172,7 @@ class KettleLink {
       case MSG_ON_BASE:
         if (!this->flag(MSG_ON_BASE)) {
           this->rise_.reset();
+          this->fill_.reset();
           this->low_water_ = false;  // lifted: assume it gets refilled
         }
         break;
@@ -177,6 +181,10 @@ class KettleLink {
         break;
       case MSG_WATER:
         this->check_low_water_(now);
+        if (this->known(MSG_TARGET)) {
+          this->fill_.add(to_fahrenheit(message.value()), to_fahrenheit(this->values_[MSG_TARGET]), this->flag(MSG_POWER),
+                          this->flag(MSG_ON_BASE), now);
+        }
         break;
       default:
         break;
@@ -233,6 +241,7 @@ class KettleLink {
     this->restoring_ = false;
     this->low_water_ = false;
     this->rise_.reset();
+    this->fill_.reset();
     this->event_(Event::LINK_DOWN);
   }
 
@@ -267,6 +276,7 @@ class KettleLink {
 
   Parser parser_;
   RiseRate rise_;
+  FillLevel fill_;
   std::array<int, MSG_COUNT> values_ = [] {
     std::array<int, MSG_COUNT> values;
     values.fill(-1);

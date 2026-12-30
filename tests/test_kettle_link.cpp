@@ -307,6 +307,68 @@ static void test_low_water() {
   CHECK(b.link.request_power(true) == Refusal::NONE);
 }
 
+// Heats a given amount of water the way the real kettle does: grams = 470 / rate + 6
+static float rate_for(float grams) { return 470.0f / (grams - 6.0f); }
+static bool about(const Bench &b, float grams) {
+  return b.link.fill().known() && std::fabs(b.link.fill().grams() - grams) <= 0.05f * grams;
+}
+
+static void test_fill_level() {
+  for (float grams : {200.0f, 300.0f, 500.0f, 900.0f}) {
+    Bench b;
+    b.run(10);
+    CHECK(!b.link.fill().known());
+    b.kettle.f_per_second = rate_for(grams);
+    b.link.request_power(true);
+    b.run(130.0f / b.kettle.f_per_second);
+    CHECK(about(b, grams));
+    b.link.request_power(false);
+    b.run(60);
+    CHECK(about(b, grams));  // stays until something changes
+    b.kettle.on_base = false;
+    b.run(3);
+    CHECK(!b.link.fill().known());
+    b.kettle.on_base = true;
+    b.run(3);
+    CHECK(!b.link.fill().known());  // some may have been poured out
+  }
+}
+
+static void test_fill_level_unknown() {
+  Bench b;
+  b.run(10);
+  b.kettle.f_per_second = rate_for(500);
+  b.link.request_power(true);
+  b.run(40);
+  CHECK(!b.link.fill().known());  // not heated enough yet
+  b.run(70);
+  CHECK(about(b, 500));
+  b.kettle.water -= 20;  // cold water poured in while it sits on the base
+  b.run(3);
+  CHECK(!b.link.fill().known());
+
+  Bench warm;  // hot water that only needs a little more
+  warm.kettle.water = 170;
+  warm.run(10);
+  warm.link.request_power(true);
+  warm.run(40);
+  CHECK(!warm.link.fill().known());
+
+  Bench cooled;
+  cooled.run(10);
+  cooled.kettle.f_per_second = rate_for(500);
+  cooled.link.request_power(true);
+  cooled.run(120);
+  cooled.link.request_power(false);
+  cooled.run(3);
+  CHECK(cooled.link.fill().known());
+  while (cooled.kettle.water > 99) {
+    cooled.kettle.water -= 1;
+    cooled.run(14);
+  }
+  CHECK(!cooled.link.fill().known());
+}
+
 static void test_low_water_disabled() {
   Bench b;
   b.link.set_rise_limit(3.0f);
@@ -427,6 +489,8 @@ int main() {
       {"never starts off base", test_never_starts_off_base},
       {"gives up", test_gives_up},
       {"low water", test_low_water},
+      {"fill level", test_fill_level},
+      {"fill level unknown", test_fill_level_unknown},
       {"low water disabled", test_low_water_disabled},
       {"shutoff holds at the kettle", test_shutoff_holds_at_the_kettle},
       {"shutoff never gives up", test_shutoff_never_gives_up},
