@@ -317,6 +317,39 @@ static void test_low_water_disabled() {
   CHECK(b.kettle.on);
 }
 
+// Someone presses the kettle's own dial after the shutoff, without lifting it
+static void test_shutoff_holds_at_the_kettle() {
+  Bench b;
+  b.link.set_shutoff(true);
+  b.run(10);
+  b.kettle.f_per_second = 5.0f;
+  b.link.request_power(true);
+  b.run(20);
+  CHECK(b.link.low_water());
+  CHECK(!b.kettle.on);
+  b.kettle.on = true;
+  b.run(3);
+  CHECK(!b.kettle.on);
+
+  b.link.set_shutoff(false);  // switching the protection off lets it heat again
+  b.kettle.on = true;
+  b.run(5);
+  CHECK(b.kettle.on);
+}
+
+static void test_shutoff_never_gives_up() {
+  Bench b;
+  b.link.set_shutoff(true);
+  b.run(10);
+  b.kettle.f_per_second = 5.0f;
+  b.link.request_power(true);
+  b.kettle.ignore_off = true;
+  b.run(90);  // well past one round of retries
+  b.kettle.ignore_off = false;
+  b.run(4);
+  CHECK(!b.kettle.on);
+}
+
 static void test_shutoff_keeps_trying() {
   Bench b;
   b.link.set_shutoff(true);
@@ -395,6 +428,8 @@ int main() {
       {"gives up", test_gives_up},
       {"low water", test_low_water},
       {"low water disabled", test_low_water_disabled},
+      {"shutoff holds at the kettle", test_shutoff_holds_at_the_kettle},
+      {"shutoff never gives up", test_shutoff_never_gives_up},
       {"shutoff keeps trying", test_shutoff_keeps_trying},
       {"link loss", test_link_loss},
       {"pending start dies with the link", test_pending_on_dies_with_link},

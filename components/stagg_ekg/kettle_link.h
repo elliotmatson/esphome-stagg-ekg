@@ -159,8 +159,12 @@ class KettleLink {
       case MSG_POWER:
         if (this->want_power_ >= 0 && this->want_power_ == message.value())
           this->want_power_ = -1;
-        if (!this->flag(MSG_POWER))
+        if (!this->flag(MSG_POWER)) {
           this->rise_.reset();
+        } else if (this->low_water_ && this->shutoff_ && this->want_power_ < 0) {
+          // Still on after every retry, or turned back on at the kettle without lifting it
+          this->shut_off_();
+        }
         break;
       case MSG_ON_BASE:
         if (!this->flag(MSG_ON_BASE)) {
@@ -212,10 +216,14 @@ class KettleLink {
       return;
     this->low_water_ = true;
     this->want_target_ = -1;
+    this->shut_off_();
+    this->event_(Event::LOW_WATER);
+  }
+
+  void shut_off_() {
     this->want_power_ = 0;
     this->power_tries_ = OFF_TRIES;
     this->power_due_ = true;
-    this->event_(Event::LOW_WATER);
   }
 
   void link_down_() {
