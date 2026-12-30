@@ -101,7 +101,7 @@ electric heater that is running.
 | `heating_rate` | Average over about 5 seconds. `unit_of_measurement`: `°C/s` or `°F/s` |
 | `water_amount` | Estimated water in grams. See [fill level](#fill-level) |
 | `fill_level` | The same, as a percentage of 900 g |
-| `hold_remaining` | Seconds left on hold. Starts at 3600 when the water reaches the target |
+| `hold_remaining` | Seconds left keeping the water warm, once it reaches the target. 60 minutes with the hold switch on, 5 with it off. Unknown when it isn't counting |
 | `stopwatch` | The brew stopwatch, in seconds. Unknown when it isn't running |
 
 ### `binary_sensor`

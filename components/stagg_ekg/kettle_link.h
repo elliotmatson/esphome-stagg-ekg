@@ -101,6 +101,11 @@ class KettleLink {
   int value(uint8_t type) const { return type < MSG_COUNT ? this->values_[type] : -1; }
   bool flag(uint8_t type) const { return this->value(type) == 1; }
   bool low_water() const { return this->low_water_; }
+  // 0 before the target is reached. Once it runs out, it jumps back to the full time and stays there
+  bool hold_counting() const {
+    int seconds = this->known(MSG_HOLD_COUNTDOWN) ? this->value(MSG_HOLD_COUNTDOWN) : 0;
+    return seconds > 0 && seconds != (this->flag(MSG_HOLD) ? 3600 : 300);
+  }
   const FillLevel &fill() const { return this->fill_; }
   float rise_rate() const { return this->rise_.rate(); }
   bool rise_known() const { return this->heating_() && this->rise_.ready(); }

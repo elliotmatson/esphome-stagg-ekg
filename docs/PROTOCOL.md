@@ -31,7 +31,7 @@ awake, it sends all of these about once a second:
 | `01` | 1 | Hold switch: 1 = on |
 | `02` | 2 | Target temperature, then unit: 1 = °F, 0 = °C |
 | `03` | 2 | Water temperature, then unit. Frozen while the kettle is lifted |
-| `04` | 2 | Seconds left on hold, low byte first. 3600 when the target is reached |
+| `04` | 2 | Seconds left keeping the water warm, low byte first. Starts when the target is reached, at 3600 with the hold switch on or 300 with it off. When it runs out it goes back to the full time and stops, and the power message still says on |
 | `05` | 2 | Brew stopwatch in seconds, low byte first. `FF FF` = not running |
 | `06` | 1 | Becomes 1 when the water reaches the target |
 | `07` | 1 | Unknown. Has always been 0 |
